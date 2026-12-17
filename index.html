@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SWS Custom Hood Generator</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>
+    <style id="appCustomStyle">
         @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;600&family=Inter:wght@400;600;700&display=swap');
         
         body { font-family: 'Inter', sans-serif; }
@@ -128,7 +128,7 @@
                 <p class="text-slate-500">Square Profile, 2-Sided &amp; 3-Sided Evo, Fascia, Plan View &amp; Sheet Nesting</p>
             </div>
             <div class="text-right text-xs text-slate-400 no-print">
-                <p>v9.1 | Custom Dimension Reset &amp; Clean Sheet Nesting</p>
+                <p>v9.2 | Editable Sheet Catalog &amp; Save HTML</p>
             </div>
             <div class="hidden print-only text-right text-xs">
                 <span class="uppercase font-bold text-slate-500 block text-[9px]">Drawing Reference</span>
@@ -143,7 +143,7 @@
                 <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-200">
                     <div class="flex items-center justify-between mb-4 border-b pb-2">
                         <h2 class="font-bold text-lg text-slate-700">End Plate Dimensions</h2>
-                        <button id="settingsBtn" type="button" title="Advanced Settings (Setback, Lip, Radius, Gap)" class="p-1.5 px-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900 hover:border-slate-300 transition flex items-center gap-1.5 text-xs font-semibold">
+                        <button id="settingsBtn" type="button" title="Advanced Settings &amp; Stocked Sheets" class="p-1.5 px-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900 hover:border-slate-300 transition flex items-center gap-1.5 text-xs font-semibold">
                             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
                             <span>Settings</span>
                         </button>
@@ -427,62 +427,153 @@
 
     <!-- Settings Pop-Up Modal -->
     <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-[1px] p-4 no-print">
-        <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
-            <div class="flex items-center justify-between px-5 py-3.5 bg-slate-50 border-b border-slate-200">
+        <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-3.5 bg-slate-50 border-b border-slate-200 shrink-0">
                 <div class="flex items-center gap-2">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-700"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                    <h3 class="font-bold text-slate-800">Hood &amp; Bend Settings</h3>
+                    <h3 class="font-bold text-slate-800">Hood, Bend &amp; Sheet Catalog Settings</h3>
                 </div>
                 <button id="closeSettingsX" type="button" class="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none px-1">&times;</button>
             </div>
 
-            <div class="p-5 space-y-4">
-                <!-- Setback Input -->
-                <div class="transition" id="setbackContainer">
-                    <label class="block text-xs font-bold uppercase text-teal-700 mb-1">
-                        Wall Setback (Fold 1 Line)
-                        <span id="setbackEvoNote" class="hidden text-[10px] font-semibold text-amber-600 normal-case ml-1">(Ignored - Evo fixed)</span>
-                    </label>
-                    <div class="flex items-center">
-                        <input type="number" id="setbackInput" value="110" step="1" min="0" class="w-full p-2 bg-teal-50 border border-teal-200 text-teal-900 rounded focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono font-bold disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed">
-                        <span class="ml-2 text-xs text-slate-500">mm</span>
-                    </div>
-                    <p id="setbackHint" class="text-[10px] text-slate-500 mt-1">Horizontal distance from Wall to Lip</p>
-                </div>
-
-                <!-- Lip Length -->
-                <div class="transition" id="lipContainer">
-                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">
-                        Lip Downstand (Vertical)
-                        <span id="lipEvoNote" class="hidden text-[10px] font-semibold text-amber-600 normal-case ml-1">(Ignored - Evo 30 mm)</span>
-                    </label>
-                    <div class="flex items-center">
-                        <input type="number" id="lipInput" value="30" step="1" min="10" class="w-full p-2 bg-slate-50 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-slate-900 disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed">
-                        <span class="ml-2 text-xs text-slate-500">mm</span>
-                    </div>
-                </div>
-
-                <!-- Radius Input -->
+            <div class="p-5 space-y-6 overflow-y-auto">
+                <!-- Bend & Geometry Settings -->
                 <div>
-                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Bend Radius (Internal)</label>
-                    <div class="flex items-center">
-                        <input type="number" id="radiusInput" value="3.0" step="0.1" min="0.1" class="w-full p-2 bg-slate-50 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-slate-900">
-                        <span class="ml-2 text-xs text-slate-500">mm</span>
+                    <h4 class="text-xs font-bold uppercase text-slate-500 mb-3 tracking-wide">Hood &amp; Bend Parameters</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <!-- Setback Input -->
+                        <div class="p-3 bg-teal-50/60 border border-teal-200 rounded-lg transition" id="setbackContainer">
+                            <label class="block text-[11px] font-bold uppercase text-teal-800 mb-1">
+                                Wall Setback
+                                <span id="setbackEvoNote" class="hidden text-[10px] font-semibold text-amber-600 normal-case block">(Ignored - Evo fixed)</span>
+                            </label>
+                            <div class="flex items-center">
+                                <input type="number" id="setbackInput" value="110" step="1" min="0" class="w-full p-1.5 bg-white border border-teal-200 text-teal-900 rounded focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono font-bold text-sm disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed">
+                                <span class="ml-1.5 text-xs text-slate-500">mm</span>
+                            </div>
+                            <p id="setbackHint" class="text-[10px] text-slate-500 mt-1">Wall to Lip distance</p>
+                        </div>
+
+                        <!-- Lip Length -->
+                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg transition" id="lipContainer">
+                            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">
+                                Lip Downstand
+                                <span id="lipEvoNote" class="hidden text-[10px] font-semibold text-amber-600 normal-case block">(Ignored - Evo 30 mm)</span>
+                            </label>
+                            <div class="flex items-center">
+                                <input type="number" id="lipInput" value="30" step="1" min="10" class="w-full p-1.5 bg-white border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm text-slate-900 disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed">
+                                <span class="ml-1.5 text-xs text-slate-500">mm</span>
+                            </div>
+                            <p class="text-[10px] text-slate-400 mt-1">Vertical drop at bottom</p>
+                        </div>
+
+                        <!-- Radius Input -->
+                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Bend Radius (Int)</label>
+                            <div class="flex items-center">
+                                <input type="number" id="radiusInput" value="3.0" step="0.1" min="0.1" class="w-full p-1.5 bg-white border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm text-slate-900">
+                                <span class="ml-1.5 text-xs text-slate-500">mm</span>
+                            </div>
+                            <p class="text-[10px] text-slate-400 mt-1">Internal folder radius</p>
+                        </div>
+
+                        <!-- Offset Input -->
+                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Offset (Gap)</label>
+                            <div class="flex items-center">
+                                <input type="number" id="gapInput" value="1.0" step="0.1" min="0.1" class="w-full p-1.5 bg-white border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm text-slate-900">
+                                <span class="ml-1.5 text-xs text-slate-500">mm</span>
+                            </div>
+                            <p class="text-[10px] text-slate-400 mt-1">Male to Female gap</p>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Offset Input -->
-                <div class="p-3 bg-slate-50 border border-slate-200 rounded">
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Offset (Gap)</label>
-                    <div class="flex items-center">
-                        <input type="number" id="gapInput" value="1.0" step="0.1" min="0.1" class="w-full p-2 bg-white border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-right font-mono text-slate-900">
-                        <span class="ml-2 text-xs text-slate-500">mm</span>
+                <!-- Stocked Sheets Catalog Editor -->
+                <div class="border-t border-slate-200 pt-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <div>
+                            <h4 class="text-xs font-bold uppercase text-slate-600 tracking-wide">Stocked Sheet Sizes</h4>
+                            <p class="text-[11px] text-slate-400">Untick a sheet to exclude/remove it. Edit prices or add new sizes below, then click Save to export updated HTML.</p>
+                        </div>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-lg overflow-hidden">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500">
+                                <tr>
+                                    <th class="py-2 px-3 w-10 text-center">Use</th>
+                                    <th class="py-2 px-2">Stock Code</th>
+                                    <th class="py-2 px-2">Thk</th>
+                                    <th class="py-2 px-2">Sheet Size</th>
+                                    <th class="py-2 px-2">Description</th>
+                                    <th class="py-2 px-3 text-right w-28">Cost (£)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stockSettingsTableBody" class="divide-y divide-slate-100">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Add New Sheet Trigger & Inline Form -->
+                    <div class="mt-3">
+                        <button id="showAddSheetBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100 text-xs font-bold transition">
+                            <span class="text-base leading-none">+</span>
+                            <span>Add New Sheet Size</span>
+                        </button>
+
+                        <div id="addSheetFormRow" class="hidden mt-3 p-3.5 bg-slate-50 border border-blue-200 rounded-lg space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold uppercase text-blue-900">New Stock Sheet Details</span>
+                                <button id="cancelAddSheetBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800">Cancel</button>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
+                                <div class="col-span-1">
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Stock Code</label>
+                                    <input id="newSheetCode" type="text" placeholder="e.g. CS968S0" class="w-full p-1.5 bg-white border border-slate-300 rounded font-mono text-xs text-slate-900">
+                                </div>
+                                <div class="col-span-1">
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Thickness</label>
+                                    <select id="newSheetThick" class="w-full p-1.5 bg-white border border-slate-300 rounded text-xs font-medium text-slate-900">
+                                        <option value="0.9">0.9 mm</option>
+                                        <option value="1.5">1.5 mm</option>
+                                    </select>
+                                </div>
+                                <div class="col-span-1">
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Length (mm)</label>
+                                    <input id="newSheetLen" type="number" step="1" min="100" placeholder="3000" class="w-full p-1.5 bg-white border border-slate-300 rounded font-mono text-xs text-slate-900">
+                                </div>
+                                <div class="col-span-1">
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Width (mm)</label>
+                                    <input id="newSheetWid" type="number" step="1" min="100" placeholder="1250" class="w-full p-1.5 bg-white border border-slate-300 rounded font-mono text-xs text-slate-900">
+                                </div>
+                                <div class="col-span-1">
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Cost (£)</label>
+                                    <input id="newSheetCost" type="number" step="0.01" min="0" placeholder="25.00" class="w-full p-1.5 bg-white border border-slate-300 rounded font-mono text-xs text-slate-900">
+                                </div>
+                                <div class="col-span-2 sm:col-span-6">
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Description</label>
+                                    <div class="flex gap-2">
+                                        <input id="newSheetDesc" type="text" placeholder="e.g. 0.9mm Galvanised Steel Sheet 3m x 1.25m" class="flex-1 p-1.5 bg-white border border-slate-300 rounded text-xs text-slate-900">
+                                        <button id="confirmAddSheetBtn" type="button" class="px-4 py-1.5 bg-blue-600 text-white rounded text-xs font-bold hover:bg-blue-700 transition shrink-0">Add Sheet</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <p id="addSheetError" class="hidden text-[11px] text-red-600 font-semibold"></p>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
-                <button id="closeSettingsDone" type="button" class="px-4 py-2 bg-slate-800 text-white text-sm font-bold rounded-lg hover:bg-slate-700 transition">Done</button>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between items-center gap-3 shrink-0">
+                <span id="settingsSaveStatus" class="text-xs text-slate-500">Changes apply immediately. Save to download updated HTML.</span>
+                <div class="flex items-center gap-2">
+                    <button id="saveHtmlBtn" type="button" class="px-4 py-2 bg-emerald-600 text-white text-xs sm:text-sm font-bold rounded-lg hover:bg-emerald-700 transition flex items-center gap-1.5 shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                        <span>Save &amp; Download HTML</span>
+                    </button>
+                    <button id="closeSettingsDone" type="button" class="px-4 py-2 bg-slate-800 text-white text-xs sm:text-sm font-bold rounded-lg hover:bg-slate-700 transition">Done</button>
+                </div>
             </div>
         </div>
     </div>
@@ -490,7 +581,7 @@
     <!-- Inline Floating Dimension Editor -->
     <input id="inlineDimEditor" type="number" step="0.1" min="1" class="hidden fixed z-50 w-24 px-2 py-1 text-xs font-mono font-bold text-center bg-white border-2 border-blue-600 rounded shadow-lg outline-none text-slate-900 no-print">
 
-    <script>
+    <script id="mainAppScript">
         // --- Constants ---
         const CONSTANTS = {
             standardSize: 300,
@@ -515,20 +606,19 @@
             450: 135
         };
 
-        // Sheet Stock Catalog (Cost-based nesting, no live stock tracking)
-        const SHEET_STOCK = [
-            { code: 'CS960S0', desc: '0.9mm Galvanised Steel Sheet 1.5m x 1m',   t: 0.9, len: 1500, wid: 1000, cost: 10.07 },
-            { code: 'CS961S0', desc: '0.9mm Galvanised Steel Sheet 2m x 1m',     t: 0.9, len: 2000, wid: 1000, cost: 13.42 },
-            { code: 'CS962S0', desc: '0.9mm Galvanised Steel Sheet 2m x 1.25m',  t: 0.9, len: 2000, wid: 1250, cost: 16.78 },
-            { code: 'CS963S0', desc: '0.9mm Galvanised Steel Sheet 3m x 1m',     t: 0.9, len: 3000, wid: 1000, cost: 20.14 },
-            { code: 'CS964S0', desc: '0.9mm Galv Steel Sheet 3m x 1.25m',        t: 0.9, len: 3000, wid: 1250, cost: 25.17 },
-            { code: 'CS966S0', desc: '0.9mm Galvanised Steel Sheet 2.5m x 1m',   t: 0.9, len: 2500, wid: 1000, cost: 21.24 },
-            { code: 'CS967S0', desc: '0.9mm Galvanised Steel Sheet 2.5m x 1.25', t: 0.9, len: 2500, wid: 1250, cost: 24.62 },
-            { code: 'CS970S0', desc: '1.5mm Galvanised Steel Sheet 1.5m x 1m',   t: 1.5, len: 1500, wid: 1000, cost: 15.54 },
-            { code: 'CS971S0', desc: '1.5mm Galvanised Steel Sheet 2.25m x 1m',  t: 1.5, len: 2250, wid: 1000, cost: 23.31 },
-            { code: 'CS972S0', desc: '1.5mm Galv Steel Sheet 2.25m x 1.25m',     t: 1.5, len: 2250, wid: 1250, cost: 29.14 },
-            { code: 'CS973S0', desc: '1.5mm Galv Steel Sheet 3m x 1.5m',         t: 1.5, len: 3000, wid: 1500, cost: 46.63 }
+        // === SHEET_STOCK_START ===
+        let SHEET_STOCK = [
+            { code: "CS960S0", desc: "0.9mm Galvanised Steel Sheet 1.5m x 1m", t: 0.9, len: 1500, wid: 1000, cost: 10.07 },
+            { code: "CS961S0", desc: "0.9mm Galvanised Steel Sheet 2m x 1m", t: 0.9, len: 2000, wid: 1000, cost: 13.42 },
+            { code: "CS962S0", desc: "0.9mm Galvanised Steel Sheet 2m x 1.25m", t: 0.9, len: 2000, wid: 1250, cost: 16.78 },
+            { code: "CS963S0", desc: "0.9mm Galvanised Steel Sheet 3m x 1m", t: 0.9, len: 3000, wid: 1000, cost: 20.14 },
+            { code: "CS967S0", desc: "0.9mm Galvanised Steel Sheet 2.5m x 1.25", t: 0.9, len: 2500, wid: 1250, cost: 24.62 },
+            { code: "CS970S0", desc: "1.5mm Galvanised Steel Sheet 1.5m x 1m", t: 1.5, len: 1500, wid: 1000, cost: 15.54 },
+            { code: "CS971S0", desc: "1.5mm Galvanised Steel Sheet 2.25m x 1m", t: 1.5, len: 2250, wid: 1000, cost: 23.31 },
+            { code: "CS972S0", desc: "1.5mm Galv Steel Sheet 2.25m x 1.25m", t: 1.5, len: 2250, wid: 1250, cost: 29.14 },
+            { code: "CS973S0", desc: "1.5mm Galv Steel Sheet 3m x 1.5m", t: 1.5, len: 3000, wid: 1500, cost: 46.63 }
         ];
+        // === SHEET_STOCK_END ===
 
         const TAN_22_5 = Math.tan(Math.PI / 8); // sqrt(2) - 1
 
@@ -556,6 +646,20 @@
             settingsModal: document.getElementById('settingsModal'),
             closeSettingsX: document.getElementById('closeSettingsX'),
             closeSettingsDone: document.getElementById('closeSettingsDone'),
+            saveHtmlBtn: document.getElementById('saveHtmlBtn'),
+            settingsSaveStatus: document.getElementById('settingsSaveStatus'),
+            stockSettingsTableBody: document.getElementById('stockSettingsTableBody'),
+            showAddSheetBtn: document.getElementById('showAddSheetBtn'),
+            addSheetFormRow: document.getElementById('addSheetFormRow'),
+            cancelAddSheetBtn: document.getElementById('cancelAddSheetBtn'),
+            confirmAddSheetBtn: document.getElementById('confirmAddSheetBtn'),
+            newSheetCode: document.getElementById('newSheetCode'),
+            newSheetThick: document.getElementById('newSheetThick'),
+            newSheetLen: document.getElementById('newSheetLen'),
+            newSheetWid: document.getElementById('newSheetWid'),
+            newSheetCost: document.getElementById('newSheetCost'),
+            newSheetDesc: document.getElementById('newSheetDesc'),
+            addSheetError: document.getElementById('addSheetError'),
 
             drawingRef: document.getElementById('drawingRefInput'),
             printHeaderRef: document.getElementById('printHeaderRef'),
@@ -640,8 +744,71 @@
         const ctxPlan = planCanvas.getContext('2d');
         const ctxF = flatCanvas.getContext('2d');
 
-        // --- Settings Modal Logic ---
+        // --- Stock Settings Table & Add/Save HTML Logic ---
+        function renderStockSettingsTable() {
+            ui.stockSettingsTableBody.innerHTML = '';
+            SHEET_STOCK.forEach((sheet, idx) => {
+                if (sheet.enabled === undefined) sheet.enabled = true;
+                const tr = document.createElement('tr');
+                tr.className = sheet.enabled ? 'bg-white' : 'bg-slate-50 opacity-50';
+
+                const tdCheck = document.createElement('td');
+                tdCheck.className = 'py-2 px-3 text-center';
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.checked = sheet.enabled;
+                cb.className = 'w-4 h-4 text-blue-600 rounded focus:ring-blue-500 cursor-pointer';
+                cb.title = 'Untick to remove this sheet';
+                cb.addEventListener('change', () => {
+                    sheet.enabled = cb.checked;
+                    renderStockSettingsTable();
+                    update();
+                });
+                tdCheck.appendChild(cb);
+
+                const tdCode = document.createElement('td');
+                tdCode.className = 'py-2 px-2 font-mono font-bold text-slate-900' + (sheet.enabled ? '' : ' line-through');
+                tdCode.textContent = sheet.code;
+
+                const tdThick = document.createElement('td');
+                tdThick.className = 'py-2 px-2 font-mono text-slate-600 whitespace-nowrap';
+                tdThick.textContent = `${sheet.t} mm`;
+
+                const tdSize = document.createElement('td');
+                tdSize.className = 'py-2 px-2 font-mono text-slate-600 whitespace-nowrap';
+                tdSize.textContent = `${sheet.len} × ${sheet.wid}`;
+
+                const tdDesc = document.createElement('td');
+                tdDesc.className = 'py-2 px-2 text-slate-700' + (sheet.enabled ? '' : ' line-through');
+                tdDesc.textContent = sheet.desc;
+
+                const tdCost = document.createElement('td');
+                tdCost.className = 'py-2 px-3 text-right';
+                const costInput = document.createElement('input');
+                costInput.type = 'number';
+                costInput.step = '0.01';
+                costInput.min = '0';
+                costInput.value = Number(sheet.cost).toFixed(2);
+                costInput.className = 'w-20 p-1 bg-slate-50 border border-slate-300 rounded text-right font-mono text-xs text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none';
+                costInput.addEventListener('change', () => {
+                    const v = parseFloat(costInput.value);
+                    if (!isNaN(v) && v >= 0) {
+                        sheet.cost = Math.round(v * 100) / 100;
+                        costInput.value = sheet.cost.toFixed(2);
+                        update();
+                    }
+                });
+                tdCost.appendChild(costInput);
+
+                tr.append(tdCheck, tdCode, tdThick, tdSize, tdDesc, tdCost);
+                ui.stockSettingsTableBody.appendChild(tr);
+            });
+        }
+
         function openSettingsModal() {
+            renderStockSettingsTable();
+            ui.settingsSaveStatus.textContent = 'Changes apply immediately. Save to download updated HTML.';
+            ui.settingsSaveStatus.className = 'text-xs text-slate-500';
             ui.settingsModal.classList.remove('hidden');
             ui.settingsModal.classList.add('flex');
         }
@@ -659,6 +826,153 @@
             if (e.key === 'Escape' && !ui.settingsModal.classList.contains('hidden')) {
                 closeSettingsModal();
             }
+        });
+
+        ui.showAddSheetBtn.addEventListener('click', () => {
+            ui.addSheetError.classList.add('hidden');
+            ui.addSheetFormRow.classList.remove('hidden');
+            ui.newSheetCode.focus();
+        });
+        ui.cancelAddSheetBtn.addEventListener('click', () => {
+            ui.addSheetFormRow.classList.add('hidden');
+            ui.addSheetError.classList.add('hidden');
+        });
+
+        // Auto-extract dimensions/thickness from description if user types description first
+        ui.newSheetDesc.addEventListener('input', () => {
+            const desc = ui.newSheetDesc.value;
+            const thickMatch = desc.match(/(0\.9|1\.5)\s*mm/i);
+            if (thickMatch) ui.newSheetThick.value = thickMatch[1];
+
+            const dimMatch = desc.match(/(\d+(?:\.\d+)?)\s*(m|mm)?\s*[x×]\s*(\d+(?:\.\d+)?)\s*(m|mm)?/i);
+            if (dimMatch) {
+                const v1 = parseFloat(dimMatch[1]);
+                const u1 = (dimMatch[2] || '').toLowerCase();
+                const v2 = parseFloat(dimMatch[3]);
+                const u2 = (dimMatch[4] || '').toLowerCase();
+                const toMm = (val, unit) => {
+                    if (unit === 'mm') return Math.round(val);
+                    if (unit === 'm' || val < 20) return Math.round(val * 1000);
+                    return Math.round(val);
+                };
+                if (!ui.newSheetLen.value) ui.newSheetLen.value = toMm(v1, u1 || u2);
+                if (!ui.newSheetWid.value) ui.newSheetWid.value = toMm(v2, u2 || u1);
+            }
+        });
+
+        ui.confirmAddSheetBtn.addEventListener('click', () => {
+            const code = ui.newSheetCode.value.trim().toUpperCase();
+            const t = parseFloat(ui.newSheetThick.value);
+            const len = parseFloat(ui.newSheetLen.value);
+            const wid = parseFloat(ui.newSheetWid.value);
+            const cost = parseFloat(ui.newSheetCost.value);
+            let desc = ui.newSheetDesc.value.trim();
+
+            if (!code) {
+                ui.addSheetError.textContent = 'Please enter a Stock Code.';
+                ui.addSheetError.classList.remove('hidden');
+                return;
+            }
+            if (isNaN(len) || len < 100 || isNaN(wid) || wid < 100) {
+                ui.addSheetError.textContent = 'Please enter valid Sheet Length and Width in mm.';
+                ui.addSheetError.classList.remove('hidden');
+                return;
+            }
+            if (isNaN(cost) || cost < 0) {
+                ui.addSheetError.textContent = 'Please enter a valid Cost (£).';
+                ui.addSheetError.classList.remove('hidden');
+                return;
+            }
+            if (!desc) {
+                desc = `${t}mm Galvanised Steel Sheet ${(len/1000)}m x ${(wid/1000)}m`;
+            }
+
+            const normLen = Math.max(len, wid);
+            const normWid = Math.min(len, wid);
+
+            SHEET_STOCK.push({
+                code,
+                desc,
+                t,
+                len: normLen,
+                wid: normWid,
+                cost: Math.round(cost * 100) / 100,
+                enabled: true
+            });
+
+            ui.newSheetCode.value = '';
+            ui.newSheetLen.value = '';
+            ui.newSheetWid.value = '';
+            ui.newSheetCost.value = '';
+            ui.newSheetDesc.value = '';
+            ui.addSheetError.classList.add('hidden');
+            ui.addSheetFormRow.classList.add('hidden');
+
+            renderStockSettingsTable();
+            update();
+            ui.settingsSaveStatus.textContent = `Added ${code}. Click "Save & Download HTML" to permanently save.`;
+            ui.settingsSaveStatus.className = 'text-xs font-semibold text-blue-700';
+        });
+
+        ui.saveHtmlBtn.addEventListener('click', () => {
+            // Permanently remove unticked sheets from active catalog
+            SHEET_STOCK = SHEET_STOCK.filter(s => s.enabled !== false).map(s => ({
+                code: s.code,
+                desc: s.desc,
+                t: s.t,
+                len: s.len,
+                wid: s.wid,
+                cost: Number(s.cost.toFixed(2))
+            }));
+
+            renderStockSettingsTable();
+            update();
+
+            const clone = document.documentElement.cloneNode(true);
+
+            // Strip Tailwind runtime-injected styles while keeping #appCustomStyle
+            clone.querySelectorAll('head style').forEach(st => {
+                if (st.id !== 'appCustomStyle') st.remove();
+            });
+
+            // Clean runtime modal/table states in cloned HTML
+            const modalEl = clone.querySelector('#settingsModal');
+            if (modalEl) { modalEl.classList.add('hidden'); modalEl.classList.remove('flex'); }
+            const addRowEl = clone.querySelector('#addSheetFormRow');
+            if (addRowEl) addRowEl.classList.add('hidden');
+            const errEl = clone.querySelector('#addSheetError');
+            if (errEl) errEl.classList.add('hidden');
+            const stockTbody = clone.querySelector('#stockSettingsTableBody');
+            if (stockTbody) stockTbody.innerHTML = '';
+            const nestTbody = clone.querySelector('#nestingTableBody');
+            if (nestTbody) nestTbody.innerHTML = '';
+            const inlineEd = clone.querySelector('#inlineDimEditor');
+            if (inlineEd) inlineEd.classList.add('hidden');
+
+            // Inject updated SHEET_STOCK into cloned script
+            const scriptEl = clone.querySelector('#mainAppScript');
+            const formattedRows = SHEET_STOCK.map(s =>
+                `            { code: ${JSON.stringify(s.code)}, desc: ${JSON.stringify(s.desc)}, t: ${s.t}, len: ${s.len}, wid: ${s.wid}, cost: ${s.cost.toFixed(2)} }`
+            ).join(',\n');
+            const replacement = `// === SHEET_STOCK_START ===\n        let SHEET_STOCK = [\n${formattedRows}\n        ];\n        // === SHEET_STOCK_END ===`;
+            scriptEl.textContent = scriptEl.textContent.replace(
+                /\/\/ === SHEET_STOCK_START ===[\s\S]*?\/\/ === SHEET_STOCK_END ===/,
+                replacement
+            );
+
+            const htmlOutput = '<!DOCTYPE html>\n' + clone.outerHTML;
+            const blob = new Blob([htmlOutput], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'SWS_Custom_Hood_Generator.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            ui.settingsSaveStatus.textContent = `Saved SWS_Custom_Hood_Generator.html with ${SHEET_STOCK.length} sheet(s)!`;
+            ui.settingsSaveStatus.className = 'text-xs font-bold text-emerald-700';
         });
 
         function getEvoDefaultSetback(size) {
@@ -736,7 +1050,6 @@
                 return { pieces, hasFemale: true, autoFemale: false };
             }
 
-            // totalW > 3000 -> auto female
             if (totalW <= 5750) {
                 let maleW = Math.min(MAX_W, totalW - MIN_F + OV);
                 let femW = totalW - maleW + OV;
@@ -805,7 +1118,7 @@
             return { pieces, hasFemale: true, autoFemale: true };
         }
 
-        // --- 2D Guillotine Sheet Nesting & Optimal Bitmask DP Solver (No live stock checks) ---
+        // --- 2D Guillotine Sheet Nesting & Optimal Bitmask DP Solver ---
         function canPackPartsOnSheet(parts, sheet) {
             if (parts.length === 0) return true;
             if (parts.length === 1) {
@@ -863,10 +1176,15 @@
             if (N === 0) return { groups: [], totalCost: 0, warnings: [] };
 
             const availableSheets = SHEET_STOCK
-                .filter(s => Math.abs(s.t - t) < 0.05)
+                .filter(s => s.enabled !== false && Math.abs(s.t - t) < 0.05)
                 .sort((a, b) => (a.cost - b.cost) || ((a.len * a.wid) - (b.len * b.wid)));
 
             const warnings = [];
+            if (availableSheets.length === 0) {
+                warnings.push(`No ${t} mm sheets are currently ticked in Settings.`);
+                return { groups: [], totalCost: 0, warnings };
+            }
+
             const totalMasks = 1 << N;
             const bestSingle = new Array(totalMasks).fill(null);
 
@@ -902,7 +1220,7 @@
             if (!isFinite(dpCost[fullMask])) {
                 const oversized = partsList.filter((p, idx) => !bestSingle[1 << idx]);
                 oversized.forEach(p => {
-                    warnings.push(`${p.label} (${p.w.toFixed(0)} × ${p.h.toFixed(1)} mm) exceeds maximum ${t} mm sheet dimensions.`);
+                    warnings.push(`${p.label} (${p.w.toFixed(0)} × ${p.h.toFixed(1)} mm) exceeds selected ${t} mm sheet dimensions.`);
                 });
                 return { groups: [], totalCost: 0, warnings };
             }
@@ -1903,9 +2221,9 @@
         function renderNestingResults(nesting) {
             ui.nestingTableBody.innerHTML = '';
             if (nesting.groups.length === 0) {
-                ui.nestingTableBody.innerHTML = '<tr><td colspan="6" class="py-3 text-center text-red-600 font-semibold">No sheet size fits an oversized part.</td></tr>';
+                ui.nestingTableBody.innerHTML = '<tr><td colspan="6" class="py-3 text-center text-red-600 font-semibold">No selected sheet size fits an oversized part.</td></tr>';
                 ui.totalMaterialCost.textContent = '—';
-                ui.printStockSummary.textContent = 'Part exceeds max sheet size';
+                ui.printStockSummary.textContent = 'Part exceeds available sheet size';
                 ui.printStockCost.textContent = '—';
             } else {
                 const printParts = [];
@@ -2948,7 +3266,6 @@
             const maleWidthLabel = formatWidthLabel(malePieces);
             const femWidthLabel = formatWidthLabel(femalePieces);
 
-            // Row 1: Hood Male & Female
             let row1X = 0;
             renderVerticalStrip(mSegs, mFlat, bendDirs, bendAngles, '#2563eb', row1X, 0, "MALE Hood", 'male', maleWidthLabel);
             row1X += barW + (((mSegs.length + 1) * colPx + 75) / flatState.scale);
@@ -2957,7 +3274,6 @@
                 renderVerticalStrip(fSegs, fFlat, bendDirs, bendAngles, '#dc2626', row1X, 0, "FEMALE Hood", 'female', femWidthLabel);
             }
 
-            // Row 2: Fascia Male & Female (below Row 1)
             if (fasciaData) {
                 const row1MaxL = Math.max(mFlat, showFemale ? fFlat : 0);
                 const row2Y = row1MaxL + (100 / flatState.scale);
