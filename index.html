@@ -128,7 +128,7 @@
                 <p class="text-slate-500">Square Profile, 2-Sided &amp; 3-Sided Evo, 2-Piece Split, Fascia &amp; Sheet Nesting</p>
             </div>
             <div class="text-right text-xs text-slate-400 no-print">
-                <p>v9.5 | Single-Piece Width Priority &amp; Unique Drawing Ref</p>
+                <p>v9.7 | Powder Coating Limit (&gt;450 mm) &amp; Single-Sheet Priority</p>
             </div>
             <div class="hidden print-only text-right text-xs">
                 <span class="uppercase font-bold text-slate-500 block text-[9px]">Drawing Reference</span>
@@ -166,7 +166,7 @@
                             <input type="number" id="hoodWidthInput" value="3000" step="10" min="100" class="w-full p-2 bg-slate-50 border border-slate-300 rounded font-mono font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none transition">
                             <span class="ml-2 text-xs text-slate-500">mm</span>
                         </div>
-                        <p id="widthSplitHint" class="text-[10px] text-slate-400 mt-1">Prioritizes fewest width pieces</p>
+                        <p id="widthSplitHint" class="text-[10px] text-slate-400 mt-1">Prioritizes single-sheet full width</p>
                     </div>
                     
                     <!-- Hood Type -->
@@ -421,7 +421,7 @@
                     <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex justify-between items-center">
                         <div>
                             <h3 class="font-bold text-sm text-slate-700">Sheet Nesting &amp; Material Cost</h3>
-                            <p class="text-[11px] text-slate-400">Minimizes hood seams first (single-piece where possible), then optimizes sheet cost</p>
+                            <p class="text-[11px] text-slate-400">Uses fewest sheets &amp; single-piece widths whenever possible, then optimizes cost</p>
                         </div>
                         <div class="text-right">
                             <span class="text-[10px] uppercase font-bold text-slate-400 block">Total Material Cost</span>
@@ -462,7 +462,6 @@
             </div>
 
             <div class="p-5 space-y-6 overflow-y-auto">
-                <!-- Bend & Geometry Settings -->
                 <div>
                     <h4 class="text-xs font-bold uppercase text-slate-500 mb-3 tracking-wide">Hood &amp; Bend Parameters</h4>
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -508,6 +507,15 @@
                             <p class="text-[10px] text-slate-400 mt-1">Male to Female gap</p>
                         </div>
                     </div>
+
+                    <!-- Powder Coating Plant Limitation Override -->
+                    <label class="mt-3 flex items-start gap-3 p-3 bg-amber-50/70 border border-amber-200 rounded-lg cursor-pointer hover:bg-amber-100/60 transition">
+                        <input type="checkbox" id="unrestrictPowderLimitCheck" class="mt-0.5 w-4 h-4 text-amber-600 rounded focus:ring-amber-500">
+                        <div>
+                            <span class="block text-xs font-bold text-amber-950 uppercase">Unrestrict Powder Coating Plant Limit (&gt; 450 mm End Plate)</span>
+                            <span class="block text-[11px] text-amber-800 mt-0.5">By default, 3-sided hoods with an end plate above 450 mm automatically split into 2 sections (Upper &amp; Lower) for powder coating clearance. Tick to allow single-piece hoods above 450 mm when a sheet fits.</span>
+                        </div>
+                    </label>
                 </div>
 
                 <!-- Stocked Sheets Catalog Editor -->
@@ -615,7 +623,8 @@
             kFactor: 0.45,
             defaultMaxSheetWidth: 3000,
             overlap: 250,
-            minFemaleWidth: 1000
+            minFemaleWidth: 1000,
+            powderMaxEndPlate: 450
         };
 
         const STANDARD_SIZES = [250, 300, 350, 400, 450, 500, 550, 600];
@@ -637,11 +646,12 @@
             { code: "CS970S0", desc: "1.5mm Galvanised Steel Sheet 1.5m x 1m", t: 1.5, len: 1500, wid: 1000, cost: 15.54 },
             { code: "CS971S0", desc: "1.5mm Galvanised Steel Sheet 2.25m x 1m", t: 1.5, len: 2250, wid: 1000, cost: 23.31 },
             { code: "CS972S0", desc: "1.5mm Galv Steel Sheet 2.25m x 1.25m", t: 1.5, len: 2250, wid: 1250, cost: 29.14 },
-            { code: "CS973S0", desc: "1.5mm Galv Steel Sheet 3m x 1.5m", t: 1.5, len: 3000, wid: 1500, cost: 46.63 }
+            { code: "CS973S0", desc: "1.5mm Galv Steel Sheet 3m x 1.5m", t: 1.5, len: 3000, wid: 1500, cost: 46.63 },
+            { code: "CS905S0", desc: "0.9mm Galvanised Steel Sheet 3m x 1.5m", t: 0.9, len: 3000, wid: 1500, cost: 29.37 }
         ];
         // === SHEET_STOCK_END ===
 
-        const TAN_22_5 = Math.tan(Math.PI / 8); // sqrt(2) - 1
+        const TAN_22_5 = Math.tan(Math.PI / 8);
 
         // --- Unique Drawing Reference Generator ---
         function generateUniqueRef() {
@@ -686,6 +696,7 @@
             closeSettingsDone: document.getElementById('closeSettingsDone'),
             saveHtmlBtn: document.getElementById('saveHtmlBtn'),
             settingsSaveStatus: document.getElementById('settingsSaveStatus'),
+            unrestrictPowderCheck: document.getElementById('unrestrictPowderLimitCheck'),
             stockSettingsTableBody: document.getElementById('stockSettingsTableBody'),
             showAddSheetBtn: document.getElementById('showAddSheetBtn'),
             addSheetFormRow: document.getElementById('addSheetFormRow'),
@@ -1011,6 +1022,12 @@
             const inlineEd = clone.querySelector('#inlineDimEditor');
             if (inlineEd) inlineEd.classList.add('hidden');
 
+            const clonePowderChk = clone.querySelector('#unrestrictPowderLimitCheck');
+            if (clonePowderChk) {
+                if (ui.unrestrictPowderCheck.checked) clonePowderChk.setAttribute('checked', 'checked');
+                else clonePowderChk.removeAttribute('checked');
+            }
+
             const scriptEl = clone.querySelector('#mainAppScript');
             const formattedRows = SHEET_STOCK.map(s =>
                 `            { code: ${JSON.stringify(s.code)}, desc: ${JSON.stringify(s.desc)}, t: ${s.t}, len: ${s.len}, wid: ${s.wid}, cost: ${s.cost.toFixed(2)} }`
@@ -1086,7 +1103,7 @@
             update();
         }
 
-        // --- 2D Guillotine Sheet Nesting & Optimal Bitmask DP Solver ---
+        // --- 2D Guillotine Sheet Nesting & Optimal Bitmask DP Solver (Fewest sheets FIRST, then cost) ---
         function canPackPartsOnSheet(parts, sheet) {
             if (parts.length === 0) return true;
             if (parts.length === 1) {
@@ -1168,16 +1185,26 @@
                 }
             }
 
+            const dpSheets = new Array(totalMasks).fill(Infinity);
             const dpCost = new Array(totalMasks).fill(Infinity);
             const dpChoice = new Array(totalMasks).fill(null);
+            dpSheets[0] = 0;
             dpCost[0] = 0;
 
             for (let mask = 1; mask < totalMasks; mask++) {
                 for (let sub = mask; sub > 0; sub = (sub - 1) & mask) {
                     if (!bestSingle[sub]) continue;
                     const rem = mask ^ sub;
+                    if (!isFinite(dpSheets[rem])) continue;
+
+                    const candSheets = dpSheets[rem] + 1;
                     const candCost = dpCost[rem] + bestSingle[sub].sheet.cost;
-                    if (candCost < dpCost[mask] - 1e-6) {
+
+                    const fewerSheets = candSheets < dpSheets[mask];
+                    const sameSheetsCheaper = (candSheets === dpSheets[mask]) && (candCost < dpCost[mask] - 1e-6);
+
+                    if (fewerSheets || sameSheetsCheaper) {
+                        dpSheets[mask] = candSheets;
                         dpCost[mask] = candCost;
                         dpChoice[mask] = { sub, entry: bestSingle[sub] };
                     }
@@ -1224,7 +1251,7 @@
             };
         }
 
-        // --- Dynamic Width Splitting (Prioritizes fewest width pieces FIRST, then sheet cost) ---
+        // --- Dynamic Width Splitting (Prioritizes fewest width pieces FIRST, then fewest sheets, then cost) ---
         function getMaxWidthForHeight(sheet, reqH) {
             return Math.max(reqH <= sheet.wid ? sheet.len : 0, reqH <= sheet.len ? sheet.wid : 0);
         }
@@ -1404,23 +1431,19 @@
 
                 const score = {
                     numPieces: pieces.length,
-                    cost: nesting.totalCost,
-                    totalSheets: nesting.totalSheets
+                    totalSheets: nesting.totalSheets,
+                    cost: nesting.totalCost
                 };
 
                 if (!bestResult) {
                     bestResult = { pieces, nesting, score };
                 } else {
-                    // Priority 1: Fewest width pieces (always prefer single-piece / fewer joints)
-                    // Priority 2: Lowest total sheet cost for that piece count
-                    // Priority 3: Fewest total sheets
                     const fewerPieces = score.numPieces < bestResult.score.numPieces;
                     const samePieces = score.numPieces === bestResult.score.numPieces;
-                    const costDiff = score.cost - bestResult.score.cost;
-                    const samePiecesBetterCost = samePieces && costDiff < -0.005;
-                    const sameCostFewerSheets = samePieces && Math.abs(costDiff) <= 0.005 && score.totalSheets < bestResult.score.totalSheets;
+                    const fewerSheets = samePieces && score.totalSheets < bestResult.score.totalSheets;
+                    const sameSheetsBetterCost = samePieces && score.totalSheets === bestResult.score.totalSheets && (score.cost - bestResult.score.cost) < -0.005;
 
-                    if (fewerPieces || samePiecesBetterCost || sameCostFewerSheets) {
+                    if (fewerPieces || fewerSheets || sameSheetsBetterCost) {
                         bestResult = { pieces, nesting, score };
                     }
                 }
@@ -1538,6 +1561,7 @@
         let lastStyle = ui.hoodType.value;
         const changeInputs = [
             ui.hoodType, ui.topSide, ui.feature, ui.thick, ui.femaleCheck, ui.splitCheck,
+            ui.unrestrictPowderCheck,
             ui.gapInput, ui.lipInput, ui.setbackInput, ui.radiusInput,
             ui.customTopInput, ui.customVertInput, ui.customEvoSizeInput,
             ui.fasciaCheck, ui.fasciaStyle, ui.hoodWidth
@@ -1937,6 +1961,8 @@
                 size = isCustomSize
                     ? Math.max(80, parseFloat(ui.customEvoSizeInput.value) || 300)
                     : (parseInt(ui.topSide.value, 10) || 300);
+                epTop = size;
+                epVert = size;
             } else if (isCustomSize) {
                 epTop = Math.max(50, parseFloat(ui.customTopInput.value) || 300);
                 epVert = Math.max(50, parseFloat(ui.customVertInput.value) || 300);
@@ -2224,7 +2250,9 @@
                 };
             }
 
-            // --- Choose 1-Piece vs 2-Piece Section (Strictly prefer fewer width pieces first!) ---
+            // --- Powder Coating Limitation (> 450 mm End Plate) & Single-Sheet Priority ---
+            const powderLimitExceeded = !ui.unrestrictPowderCheck.checked && (Math.max(epTop, epVert) > CONSTANTS.powderMaxEndPlate);
+
             const onePieceOpt = optimizeWidthPlansForSection(totalWidth, t, [maleFlat], [femaleFlat], fasciaData, manualFemaleChecked);
             const twoPieceOpt = !isTwoSidedAny
                 ? optimizeWidthPlansForSection(totalWidth, t, [maleUpperFlat, maleLowerFlat], [femUpperFlat, femLowerFlat], fasciaData, manualFemaleChecked)
@@ -2232,6 +2260,7 @@
 
             let isSplitSection = false;
             let autoSplitSection = false;
+            let splitAutoReason = '';
             let chosenOpt = onePieceOpt;
 
             if (!isTwoSidedAny) {
@@ -2241,14 +2270,20 @@
                 if (manualSplitChecked) {
                     isSplitSection = true;
                     chosenOpt = twoPieceOpt;
+                } else if (powderLimitExceeded) {
+                    isSplitSection = true;
+                    autoSplitSection = true;
+                    splitAutoReason = 'powder';
+                    chosenOpt = twoPieceOpt;
                 } else if (!oneRes && twoRes) {
                     isSplitSection = true;
                     autoSplitSection = true;
+                    splitAutoReason = 'sheet';
                     chosenOpt = twoPieceOpt;
-                } else if (oneRes && twoRes && twoRes.pieces.length < oneRes.pieces.length) {
-                    // Only auto-split cross-section when 2-piece achieves strictly fewer width pieces (e.g. 1 piece instead of 2)
+                } else if (oneRes && twoRes && oneRes.pieces.length > 1 && twoRes.pieces.length === 1) {
                     isSplitSection = true;
                     autoSplitSection = true;
+                    splitAutoReason = 'sheet';
                     chosenOpt = twoPieceOpt;
                 }
             }
@@ -2302,7 +2337,6 @@
                 if (fasciaData) fasciaData.female = null;
             }
 
-            // Sync 2-Piece Section Checkbox UI
             if (isTwoSidedAny) {
                 ui.splitCheck.checked = false;
                 ui.splitCheck.disabled = true;
@@ -2311,13 +2345,13 @@
                 ui.splitCheck.checked = true;
                 ui.splitCheck.disabled = true;
                 ui.splitAutoBadge.classList.remove('hidden');
+                ui.splitAutoBadge.textContent = splitAutoReason === 'powder' ? 'Auto (>450)' : 'Auto';
             } else {
                 ui.splitCheck.disabled = false;
                 ui.splitCheck.checked = manualSplitChecked;
                 ui.splitAutoBadge.classList.add('hidden');
             }
 
-            // Sync Female Checkbox UI
             if (autoFemale) {
                 ui.femaleCheck.checked = true;
                 ui.femaleCheck.disabled = true;
@@ -2334,18 +2368,20 @@
             const malePieces = widthPlan.pieces.filter(p => p.type === 'male');
             const femalePieces = widthPlan.pieces.filter(p => p.type === 'female');
             const splitSummaryText = widthPlan.pieces.map(p => `${p.label}: ${p.width.toFixed(0)}`).join(' + ');
-            const capLabel = chosenOpt.maxMaleCap > 0 ? `${(chosenOpt.maxMaleCap / 1000).toFixed(2).replace(/\.00$/, '')} m` : '3 m';
 
             if (widthPlan.pieces.length === 1) {
-                ui.widthSplitHint.textContent = isSplitSection
-                    ? `1 width (${totalWidth.toFixed(0)} mm) — 2-piece Upper/Lower section`
-                    : `1 piece (${totalWidth.toFixed(0)} mm) — fits ${capLabel} max sheet`;
+                if (isSplitSection) {
+                    ui.widthSplitHint.textContent = splitAutoReason === 'powder'
+                        ? `1 width (${totalWidth.toFixed(0)} mm) — 2-piece (>450 mm powder coat limit)`
+                        : `1 width (${totalWidth.toFixed(0)} mm) — 2-piece Upper/Lower section`;
+                } else {
+                    ui.widthSplitHint.textContent = `1 piece (${totalWidth.toFixed(0)} mm) — single-sheet full width`;
+                }
             } else {
                 ui.widthSplitHint.textContent = `${widthPlan.pieces.length} pieces (${splitSummaryText}) — 250 mm overlap`;
             }
             ui.planPieceBadge.textContent = `${widthPlan.pieces.length} Piece${widthPlan.pieces.length > 1 ? 's' : ''} (${malePieces.length}M${femalePieces.length ? ' + ' + femalePieces.length + 'F' : ''})${isSplitSection ? ' · Split Sec' : ''}`;
 
-            // --- Update Cut List Displays ---
             if (isSplitSection) {
                 ui.maleOutLabel.textContent = 'Male Upper Flat';
                 ui.maleOut.innerText = maleUpperFlat.toFixed(1) + " mm";
@@ -2429,7 +2465,6 @@
 
             renderNestingResults(finalNesting);
 
-            // --- Print Specs ---
             const styleNames = {
                 '3sided': '3-Sided',
                 '2sided': '2-Sided',
@@ -2444,7 +2479,6 @@
             ui.printSpecRad.textContent = `${radiusVal.toFixed(1)} mm`;
             updateDrawingRef();
 
-            // --- Auto-Scale Calculation ---
             const splitRaise = isSplitSection ? 14 : 0;
             if (autoScaleProfile) {
                 const pW = ctxP.canvas.width;
@@ -2590,7 +2624,6 @@
             }
         }
 
-        // --- PLAN VIEW DRAWING (Top-Down Width & 250mm Overlaps) ---
         function drawPlanView(widthPlan, totalWidth, epTop) {
             const w = ctxPlan.canvas.width;
             const h = ctxPlan.canvas.height;
@@ -2713,7 +2746,6 @@
             ctxPlan.fillText(totTxt, tmx, totalY);
         }
 
-        // --- DRAWING HELPER ---
         function toProfileScreen(x, y) {
             return {
                 x: (x * profileState.scale) + profileState.panX,
@@ -2748,7 +2780,6 @@
             ctx.stroke();
         }
 
-        // --- PROFILE DRAWING ---
         function drawInternalDim(ctx, rawP1, rawP2, text, color, offset, editSpec, labelShiftPx) {
             const p1 = toProfileScreen(rawP1.x, rawP1.y);
             const p2 = toProfileScreen(rawP2.x, rawP2.y);
@@ -2946,7 +2977,6 @@
             const startX = 0; const startY = 0;
             const plateX = startX; const plateY = startY + t;
 
-            // --- Draw End Plate (Dashed) ---
             if (isThreeSidedEvo) {
                 const cLeg = mInt.chamferLeg;
                 const p1 = toProfileScreen(plateX, plateY);
@@ -3597,7 +3627,7 @@
             }
         }
 
-        // --- FLAT PATTERN DRAWING (Multi-Row Layout + Width Dimensions) ---
+        // --- FLAT PATTERN DRAWING ---
         function formatWidthLabel(piecesList) {
             if (!piecesList || piecesList.length === 0) return '';
             if (piecesList.length === 1) return `Width: ${piecesList[0].width.toFixed(0)} mm`;
@@ -3798,14 +3828,13 @@
                 row1X += barW + (((s.maleSegs.length + 1) * colPx + 75) / flatState.scale);
 
                 if (showFemale) {
-				renderVerticalStrip(s.femaleSegs, s.femaleFlat, s.bendDirs, s.bendAngles, '#dc2626', row1X, 0, "FEMALE Hood", 'female', femWidthLabel);
+                    renderVerticalStrip(s.femaleSegs, s.femaleFlat, s.bendDirs, s.bendAngles, '#dc2626', row1X, 0, "FEMALE Hood", 'female', femWidthLabel);
                 }
 
                 const row1Max = Math.max(s.maleFlat, showFemale ? s.femaleFlat : 0);
                 nextRowY = row1Max + (100 / flatState.scale);
             }
 
-            // Bottom Row: Fascia (Male & Female)
             if (fasciaData) {
                 let rowFX = 0;
                 const fLabel = fasciaData.style === 'c_section' ? "MALE Fascia (C-Sec)" : "MALE Fascia (Std)";
