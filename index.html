@@ -128,7 +128,7 @@
                 <p class="text-slate-500">Square Profile, 2-Sided &amp; 3-Sided Evo, 2-Piece Split, Fascia &amp; Sheet Nesting</p>
             </div>
             <div class="text-right text-xs text-slate-400 no-print">
-                <p>v9.7 | Powder Coating Limit (&gt;450 mm) &amp; Single-Sheet Priority</p>
+                <p>v9.8 | Powder Coating Limit (&gt;450 mm) &amp; Single-Sheet Priority</p>
             </div>
             <div class="hidden print-only text-right text-xs">
                 <span class="uppercase font-bold text-slate-500 block text-[9px]">Drawing Reference</span>
@@ -1103,7 +1103,7 @@
             update();
         }
 
-        // --- 2D Guillotine Sheet Nesting & Optimal Bitmask DP Solver (Fewest sheets FIRST, then cost) ---
+        // --- 2D Guillotine Sheet Nesting & Optimal Solver (Exact DP for N<=10, Fast Heuristic for N>10) ---
         function canPackPartsOnSheet(parts, sheet) {
             if (parts.length === 0) return true;
             if (parts.length === 1) {
@@ -1156,6 +1156,100 @@
             return tryOrder(byMaxSide) || tryOrder(byArea) || tryOrder(byHeight);
         }
 
+        function packPartsFastHeuristic(partsList, availableSheets) {
+            const singleSheet = availableSheets.find(s => canPackPartsOnSheet(partsList, s));
+            if (singleSheet) {
+                return {
+                    groups: [{
+                        sheet: singleSheet,
+                        qty: 1,
+                        partBundles: [partsList.map(p => `${p.label} (${p.w.toFixed(0)}×${p.h.toFixed(0)})`).join(' + ')]
+                    }],
+                    totalCost: singleSheet.cost,
+                    totalSheets: 1,
+                    warnings: []
+                };
+            }
+
+            const oversized = partsList.filter(p => !availableSheets.some(s => canPackPartsOnSheet([p], s)));
+            if (oversized.length > 0) {
+                return {
+                    groups: [],
+                    totalCost: 0,
+                    totalSheets: 0,
+                    warnings: oversized.map(p => `${p.label} (${p.w.toFixed(0)} × ${p.h.toFixed(1)} mm) exceeds selected ${availableSheets[0].t} mm sheet dimensions.`)
+                };
+            }
+
+            const orderings = [
+                [...partsList].sort((a, b) => (b.w * b.h) - (a.w * a.h)),
+                [...partsList].sort((a, b) => Math.max(b.w, b.h) - Math.max(a.w, a.h)),
+                [...partsList].sort((a, b) => b.w - a.w || b.h - a.h),
+                [...partsList].sort((a, b) => b.h - a.h || b.w - a.w)
+            ];
+
+            let bestBins = null;
+            let bestCost = Infinity;
+
+            for (const ordered of orderings) {
+                const bins = [];
+                for (const p of ordered) {
+                    let bestBinIdx = -1;
+                    let bestUpgradeSheet = null;
+                    let bestDeltaCost = Infinity;
+                    let bestSlack = Infinity;
+
+                    for (let i = 0; i < bins.length; i++) {
+                        const candParts = [...bins[i].parts, p];
+                        const sheet = availableSheets.find(s => canPackPartsOnSheet(candParts, s));
+                        if (sheet) {
+                            const delta = sheet.cost - bins[i].sheet.cost;
+                            const usedArea = candParts.reduce((acc, cp) => acc + cp.w * cp.h, 0);
+                            const slack = (sheet.len * sheet.wid) - usedArea;
+                            if (delta < bestDeltaCost - 1e-6 || (Math.abs(delta - bestDeltaCost) <= 1e-6 && slack < bestSlack)) {
+                                bestDeltaCost = delta;
+                                bestSlack = slack;
+                                bestBinIdx = i;
+                                bestUpgradeSheet = sheet;
+                            }
+                        }
+                    }
+
+                    if (bestBinIdx !== -1) {
+                        bins[bestBinIdx].parts.push(p);
+                        bins[bestBinIdx].sheet = bestUpgradeSheet;
+                    } else {
+                        const newSheet = availableSheets.find(s => canPackPartsOnSheet([p], s));
+                        bins.push({ sheet: newSheet, parts: [p] });
+                    }
+                }
+
+                const cost = bins.reduce((sum, b) => sum + b.sheet.cost, 0);
+                if (!bestBins || bins.length < bestBins.length || (bins.length === bestBins.length && cost < bestCost - 1e-6)) {
+                    bestBins = bins;
+                    bestCost = cost;
+                }
+            }
+
+            const groupMap = new Map();
+            bestBins.forEach(b => {
+                const code = b.sheet.code;
+                if (!groupMap.has(code)) {
+                    groupMap.set(code, { sheet: b.sheet, qty: 0, partBundles: [] });
+                }
+                const g = groupMap.get(code);
+                g.qty += 1;
+                g.partBundles.push(b.parts.map(p => `${p.label} (${p.w.toFixed(0)}×${p.h.toFixed(0)})`).join(' + '));
+            });
+
+            return {
+                groups: Array.from(groupMap.values()),
+                totalCost: bestCost,
+                totalSheets: bestBins.length,
+                warnings: []
+            };
+        }
+
         function computeOptimalSheetNesting(partsList, t) {
             const N = partsList.length;
             if (N === 0) return { groups: [], totalCost: 0, totalSheets: 0, warnings: [] };
@@ -1164,10 +1258,12 @@
                 .filter(s => s.enabled !== false && Math.abs(s.t - t) < 0.05)
                 .sort((a, b) => (a.cost - b.cost) || ((a.len * a.wid) - (b.len * b.wid)));
 
-            const warnings = [];
             if (availableSheets.length === 0) {
-                warnings.push(`No ${t} mm sheets are currently ticked in Settings.`);
-                return { groups: [], totalCost: 0, totalSheets: 0, warnings };
+                return { groups: [], totalCost: 0, totalSheets: 0, warnings: [`No ${t} mm sheets are currently ticked in Settings.`] };
+            }
+
+            if (N > 10) {
+                return packPartsFastHeuristic(partsList, availableSheets);
             }
 
             const totalMasks = 1 << N;
@@ -1213,10 +1309,9 @@
 
             const fullMask = totalMasks - 1;
             if (!isFinite(dpCost[fullMask])) {
-                const oversized = partsList.filter((p, idx) => !bestSingle[1 << idx]);
-                oversized.forEach(p => {
-                    warnings.push(`${p.label} (${p.w.toFixed(0)} × ${p.h.toFixed(1)} mm) exceeds selected ${t} mm sheet dimensions.`);
-                });
+                const warnings = partsList
+                    .filter((_, idx) => !bestSingle[1 << idx])
+                    .map(p => `${p.label} (${p.w.toFixed(0)} × ${p.h.toFixed(1)} mm) exceeds selected ${t} mm sheet dimensions.`);
                 return { groups: [], totalCost: 0, totalSheets: 0, warnings };
             }
 
@@ -1247,7 +1342,7 @@
                 groups: Array.from(groupMap.values()),
                 totalCost: dpCost[fullMask],
                 totalSheets: sheetInstances.length,
-                warnings
+                warnings: []
             };
         }
 
@@ -1409,8 +1504,15 @@
                 }
             }
 
+            // Group by piece count ascending and stop once the smallest valid piece count succeeds
+            candidatePlans.sort((a, b) => a.length - b.length);
             let bestResult = null;
-            candidatePlans.forEach(pieces => {
+            let currentPieceCount = null;
+
+            for (const pieces of candidatePlans) {
+                if (bestResult && pieces.length > currentPieceCount) break;
+                currentPieceCount = pieces.length;
+
                 const parts = [];
                 pieces.forEach(p => {
                     const hList = p.type === 'male' ? maleHeights : femHeights;
@@ -1427,7 +1529,7 @@
                 }
 
                 const nesting = computeOptimalSheetNesting(parts, t);
-                if (nesting.groups.length === 0) return;
+                if (nesting.groups.length === 0) continue;
 
                 const score = {
                     numPieces: pieces.length,
@@ -1435,19 +1537,14 @@
                     cost: nesting.totalCost
                 };
 
-                if (!bestResult) {
+                if (
+                    !bestResult ||
+                    score.totalSheets < bestResult.score.totalSheets ||
+                    (score.totalSheets === bestResult.score.totalSheets && (score.cost - bestResult.score.cost) < -0.005)
+                ) {
                     bestResult = { pieces, nesting, score };
-                } else {
-                    const fewerPieces = score.numPieces < bestResult.score.numPieces;
-                    const samePieces = score.numPieces === bestResult.score.numPieces;
-                    const fewerSheets = samePieces && score.totalSheets < bestResult.score.totalSheets;
-                    const sameSheetsBetterCost = samePieces && score.totalSheets === bestResult.score.totalSheets && (score.cost - bestResult.score.cost) < -0.005;
-
-                    if (fewerPieces || fewerSheets || sameSheetsBetterCost) {
-                        bestResult = { pieces, nesting, score };
-                    }
                 }
-            });
+            }
 
             return { bestResult, maxMaleCap, maxFemCap };
         }
@@ -2252,9 +2349,19 @@
 
             // --- Powder Coating Limitation (> 450 mm End Plate) & Single-Sheet Priority ---
             const powderLimitExceeded = !ui.unrestrictPowderCheck.checked && (Math.max(epTop, epVert) > CONSTANTS.powderMaxEndPlate);
+            const forceTwoPiece = !isTwoSidedAny && (manualSplitChecked || powderLimitExceeded);
 
-            const onePieceOpt = optimizeWidthPlansForSection(totalWidth, t, [maleFlat], [femaleFlat], fasciaData, manualFemaleChecked);
-            const twoPieceOpt = !isTwoSidedAny
+            const onePieceOpt = forceTwoPiece
+                ? { bestResult: null, maxMaleCap: 0 }
+                : optimizeWidthPlansForSection(totalWidth, t, [maleFlat], [femaleFlat], fasciaData, manualFemaleChecked);
+
+            const needTwoPieceCheck = !isTwoSidedAny && (
+                forceTwoPiece ||
+                !onePieceOpt.bestResult ||
+                onePieceOpt.bestResult.pieces.length > 1
+            );
+
+            const twoPieceOpt = needTwoPieceCheck
                 ? optimizeWidthPlansForSection(totalWidth, t, [maleUpperFlat, maleLowerFlat], [femUpperFlat, femLowerFlat], fasciaData, manualFemaleChecked)
                 : { bestResult: null, maxMaleCap: 0 };
 
@@ -2745,8 +2852,7 @@
             ctxPlan.textBaseline = "middle";
             ctxPlan.fillText(totTxt, tmx, totalY);
         }
-
-        function toProfileScreen(x, y) {
+		function toProfileScreen(x, y) {
             return {
                 x: (x * profileState.scale) + profileState.panX,
                 y: (y * profileState.scale) + profileState.panY
