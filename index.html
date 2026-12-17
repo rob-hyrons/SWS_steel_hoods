@@ -128,7 +128,7 @@
                 <p class="text-slate-500">Square Profile, 2-Sided &amp; 3-Sided Evo, 2-Piece Split, Fascia &amp; Sheet Nesting</p>
             </div>
             <div class="text-right text-xs text-slate-400 no-print">
-                <p>v9.4 | 2-Piece Section Split (25 mm Lip)</p>
+                <p>v9.5 | Single-Piece Width Priority &amp; Unique Drawing Ref</p>
             </div>
             <div class="hidden print-only text-right text-xs">
                 <span class="uppercase font-bold text-slate-500 block text-[9px]">Drawing Reference</span>
@@ -149,10 +149,14 @@
                         </button>
                     </div>
 
-                    <!-- Drawing Reference Input -->
+                    <!-- Drawing Reference Input + Unique ID -->
                     <div class="mb-4">
                         <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Drawing Reference (PDF)</label>
                         <input type="text" id="drawingRefInput" placeholder="e.g. JOB-1042 / Plot 4" class="w-full p-2 bg-slate-50 border border-slate-300 rounded font-mono text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none transition">
+                        <div class="flex items-center justify-between mt-1.5 px-2 py-1 bg-slate-50 border border-slate-200 rounded text-[11px]">
+                            <span class="text-slate-500">Unique ID: <strong id="uniqueRefDisplay" class="font-mono text-slate-800">--</strong></span>
+                            <button type="button" onclick="refreshUniqueRef()" title="Generate new unique ID" class="text-blue-600 hover:text-blue-800 font-bold px-1">&#8635;</button>
+                        </div>
                     </div>
 
                     <!-- Overall Hood Width Input -->
@@ -162,7 +166,7 @@
                             <input type="number" id="hoodWidthInput" value="3000" step="10" min="100" class="w-full p-2 bg-slate-50 border border-slate-300 rounded font-mono font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none transition">
                             <span class="ml-2 text-xs text-slate-500">mm</span>
                         </div>
-                        <p id="widthSplitHint" class="text-[10px] text-slate-400 mt-1">Optimizes piece splits &amp; sheet costs dynamically</p>
+                        <p id="widthSplitHint" class="text-[10px] text-slate-400 mt-1">Prioritizes fewest width pieces</p>
                     </div>
                     
                     <!-- Hood Type -->
@@ -291,7 +295,7 @@
                 </div>
 
                 <!-- Print Button -->
-                <button onclick="window.print()" class="w-full bg-slate-800 text-white py-4 rounded-lg shadow-lg font-bold hover:bg-slate-700 transition flex items-center justify-center gap-2">
+                <button onclick="printReport()" class="w-full bg-slate-800 text-white py-4 rounded-lg shadow-lg font-bold hover:bg-slate-700 transition flex items-center justify-center gap-2">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 14h12v8H6z"></path></svg>
                     Download / Print PDF Report
                 </button>
@@ -406,7 +410,7 @@
                             <span id="femaleFasciaTotalLength" class="text-xl font-bold font-mono text-purple-400">--</span>
                         </div>
                     </div>
-                    <div id="screenRefRow" class="hidden text-right">
+                    <div id="screenRefRow" class="text-right">
                         <span class="text-slate-400 text-xs block uppercase">Drawing Reference</span>
                         <span id="screenRefOut" class="text-sm font-mono font-bold text-amber-300">--</span>
                     </div>
@@ -417,7 +421,7 @@
                     <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex justify-between items-center">
                         <div>
                             <h3 class="font-bold text-sm text-slate-700">Sheet Nesting &amp; Material Cost</h3>
-                            <p class="text-[11px] text-slate-400">Optimal piece splits, 2-piece section splitting &amp; sheet selection minimizing order cost</p>
+                            <p class="text-[11px] text-slate-400">Minimizes hood seams first (single-piece where possible), then optimizes sheet cost</p>
                         </div>
                         <div class="text-right">
                             <span class="text-[10px] uppercase font-bold text-slate-400 block">Total Material Cost</span>
@@ -639,6 +643,22 @@
 
         const TAN_22_5 = Math.tan(Math.PI / 8); // sqrt(2) - 1
 
+        // --- Unique Drawing Reference Generator ---
+        function generateUniqueRef() {
+            const now = new Date();
+            const yy = String(now.getFullYear()).slice(-2);
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let rnd = '';
+            for (let i = 0; i < 4; i++) {
+                rnd += chars[Math.floor(Math.random() * chars.length)];
+            }
+            return `SWS-HD-${yy}${mm}${dd}-${rnd}`;
+        }
+
+        let currentUniqueRef = generateUniqueRef();
+
         // --- View, Highlight & Custom Override States ---
         let profileState = { scale: 1.0, panX: 50, panY: 50 };
         let flatState = { scale: 1.0, panX: 75, panY: 45 };
@@ -680,6 +700,7 @@
             addSheetError: document.getElementById('addSheetError'),
 
             drawingRef: document.getElementById('drawingRefInput'),
+            uniqueRefDisplay: document.getElementById('uniqueRefDisplay'),
             printHeaderRef: document.getElementById('printHeaderRef'),
             screenRefRow: document.getElementById('screenRefRow'),
             screenRefOut: document.getElementById('screenRefOut'),
@@ -777,6 +798,17 @@
         const ctxP = profileCanvas.getContext('2d');
         const ctxPlan = planCanvas.getContext('2d');
         const ctxF = flatCanvas.getContext('2d');
+
+        function refreshUniqueRef() {
+            currentUniqueRef = generateUniqueRef();
+            updateDrawingRef();
+        }
+
+        function printReport() {
+            currentUniqueRef = generateUniqueRef();
+            updateDrawingRef();
+            window.print();
+        }
 
         // --- Stock Settings Table & Add/Save HTML Logic ---
         function renderStockSettingsTable() {
@@ -1192,7 +1224,7 @@
             };
         }
 
-        // --- Dynamic Width Splitting + 2-Piece Section Split Optimizer ---
+        // --- Dynamic Width Splitting (Prioritizes fewest width pieces FIRST, then sheet cost) ---
         function getMaxWidthForHeight(sheet, reqH) {
             return Math.max(reqH <= sheet.wid ? sheet.len : 0, reqH <= sheet.len ? sheet.wid : 0);
         }
@@ -1371,19 +1403,24 @@
                 if (nesting.groups.length === 0) return;
 
                 const score = {
-                    cost: nesting.totalCost,
                     numPieces: pieces.length,
+                    cost: nesting.totalCost,
                     totalSheets: nesting.totalSheets
                 };
 
                 if (!bestResult) {
                     bestResult = { pieces, nesting, score };
                 } else {
+                    // Priority 1: Fewest width pieces (always prefer single-piece / fewer joints)
+                    // Priority 2: Lowest total sheet cost for that piece count
+                    // Priority 3: Fewest total sheets
+                    const fewerPieces = score.numPieces < bestResult.score.numPieces;
+                    const samePieces = score.numPieces === bestResult.score.numPieces;
                     const costDiff = score.cost - bestResult.score.cost;
-                    const betterCost = costDiff < -0.005;
-                    const sameCostFewerPieces = Math.abs(costDiff) <= 0.005 && score.numPieces < bestResult.score.numPieces;
-                    const samePiecesFewerSheets = Math.abs(costDiff) <= 0.005 && score.numPieces === bestResult.score.numPieces && score.totalSheets < bestResult.score.totalSheets;
-                    if (betterCost || sameCostFewerPieces || samePiecesFewerSheets) {
+                    const samePiecesBetterCost = samePieces && costDiff < -0.005;
+                    const sameCostFewerSheets = samePieces && Math.abs(costDiff) <= 0.005 && score.totalSheets < bestResult.score.totalSheets;
+
+                    if (fewerPieces || samePiecesBetterCost || sameCostFewerSheets) {
                         bestResult = { pieces, nesting, score };
                     }
                 }
@@ -1490,14 +1527,11 @@
         }
 
         function updateDrawingRef() {
-            const val = ui.drawingRef.value.trim();
-            ui.printHeaderRef.textContent = val || '—';
-            if (val) {
-                ui.screenRefRow.classList.remove('hidden');
-                ui.screenRefOut.textContent = val;
-            } else {
-                ui.screenRefRow.classList.add('hidden');
-            }
+            const userRef = ui.drawingRef.value.trim();
+            const combinedRef = userRef ? `${userRef} | ${currentUniqueRef}` : currentUniqueRef;
+            ui.uniqueRefDisplay.textContent = currentUniqueRef;
+            ui.printHeaderRef.textContent = combinedRef;
+            ui.screenRefOut.textContent = combinedRef;
         }
 
         // --- Events ---
@@ -1882,8 +1916,7 @@
 
         function redrawFlatOnly() {
             if (!lastFrameState) return;
-            const s = lastFrameState;
-            drawFlat(s);
+            drawFlat(lastFrameState);
         }
 
         function update() {
@@ -1932,16 +1965,14 @@
             ui.featureLabel.innerText = isTwoSidedAny ? "Ceiling Fixing Flange" : "Wall Upstand";
 
             const fOffset = gap + t;
-            const lowerTopLip = CONSTANTS.lowerTopLip; // 25mm lip on lower section
+            const lowerTopLip = CONSTANTS.lowerTopLip;
 
-            // --- 1-Piece Cross-Section Profiles (Male & Female) ---
             let maleExt, femExt, maleInt;
             let maleSegs = [];
             let femaleSegs = [];
             let bendDirs = [];
             let bendAngles = [];
 
-            // --- 2-Piece Cross-Section Profiles (Upper + Lower, for 3-Sided & 3-Sided Evo) ---
             let upperMaleSegs = [], upperMaleDirs = [], upperMaleAngles = [];
             let lowerMaleSegs = [], lowerMaleDirs = [], lowerMaleAngles = [];
             let upperFemSegs = [], lowerFemSegs = [];
@@ -1996,7 +2027,6 @@
                 if (featureType !== 'none') femaleSegs.push(femExt.feature);
                 femaleSegs.push(femExt.top, femExt.chamfer, femExt.vert, femExt.chamfer, femExt.bot, femExt.lip);
 
-                // 2-Piece Split for 3-Sided Evo: Upper (feature + topInt + t*TAN_22_5) & Lower (25mm lip + chamfers + vert + bot + lip)
                 if (featureType === 'upstand') {
                     upperMaleSegs.push(maleExt.feature); upperMaleDirs.push("DOWN"); upperMaleAngles.push(90);
                     upperFemSegs.push(femExt.feature);
@@ -2130,9 +2160,6 @@
                     if (featureType !== 'none') femaleSegs.push(femExt.feature);
                     femaleSegs.push(femExt.top, femExt.vert, femExt.bot, femExt.lip);
 
-                    // 2-Piece Split for 3-Sided Full Box:
-                    // Upper: [feature (if any), epTop + t]
-                    // Lower: [25, epVert + 2*t, epBotReturn + t, lipVal]
                     if (featureType === 'upstand') {
                         upperMaleSegs.push(maleExt.feature); upperMaleDirs.push("DOWN"); upperMaleAngles.push(90);
                         upperFemSegs.push(femExt.feature);
@@ -2197,10 +2224,7 @@
                 };
             }
 
-            // --- Choose between 1-Piece Cross-Section vs 2-Piece Section Split (Upper + Lower) ---
-            const activeSheets = SHEET_STOCK.filter(s => s.enabled !== false && Math.abs(s.t - t) < 0.05);
-            const maxSheetWidthAny = activeSheets.length ? Math.max(...activeSheets.map(s => Math.max(s.len, s.wid))) : CONSTANTS.defaultMaxSheetWidth;
-
+            // --- Choose 1-Piece vs 2-Piece Section (Strictly prefer fewer width pieces first!) ---
             const onePieceOpt = optimizeWidthPlansForSection(totalWidth, t, [maleFlat], [femaleFlat], fasciaData, manualFemaleChecked);
             const twoPieceOpt = !isTwoSidedAny
                 ? optimizeWidthPlansForSection(totalWidth, t, [maleUpperFlat, maleLowerFlat], [femUpperFlat, femLowerFlat], fasciaData, manualFemaleChecked)
@@ -2211,44 +2235,30 @@
             let chosenOpt = onePieceOpt;
 
             if (!isTwoSidedAny) {
-                const onePieceFitsAtRequiredWidth = onePieceOpt.bestResult && (
-                    totalWidth <= onePieceOpt.maxMaleCap ||
-                    totalWidth > maxSheetWidthAny ||
-                    manualFemaleChecked
-                );
-
-                // Specifically check: if totalWidth <= maxSheetWidthAny (e.g. 3000mm), can 1-piece fit on a 1-width sheet without chopping width?
-                const onePieceSingleSheetWidthWorks = onePieceOpt.bestResult && onePieceOpt.bestResult.pieces.length === 1;
-                const onePieceMultiWidthNeeded = totalWidth > maxSheetWidthAny;
+                const oneRes = onePieceOpt.bestResult;
+                const twoRes = twoPieceOpt.bestResult;
 
                 if (manualSplitChecked) {
                     isSplitSection = true;
                     chosenOpt = twoPieceOpt;
-                } else if (!onePieceOpt.bestResult && twoPieceOpt.bestResult) {
+                } else if (!oneRes && twoRes) {
                     isSplitSection = true;
                     autoSplitSection = true;
                     chosenOpt = twoPieceOpt;
-                } else if (!onePieceMultiWidthNeeded && !manualFemaleChecked && !onePieceSingleSheetWidthWorks && twoPieceOpt.bestResult) {
-                    // e.g. 3-Sided 400mm at Width=3000 in 0.9mm: 1-piece can't fit on 3m x 1m, so split into Upper + Lower at full 3000mm width!
-                    isSplitSection = true;
-                    autoSplitSection = true;
-                    chosenOpt = twoPieceOpt;
-                } else if (onePieceMultiWidthNeeded && onePieceOpt.maxMaleCap < maxSheetWidthAny && twoPieceOpt.bestResult && twoPieceOpt.maxMaleCap >= maxSheetWidthAny) {
-                    // e.g. Width=4500mm on 3-Sided 400mm in 0.9mm: 1-piece capped at 2.5m while 2-piece uses full 3m sheets
+                } else if (oneRes && twoRes && twoRes.pieces.length < oneRes.pieces.length) {
+                    // Only auto-split cross-section when 2-piece achieves strictly fewer width pieces (e.g. 1 piece instead of 2)
                     isSplitSection = true;
                     autoSplitSection = true;
                     chosenOpt = twoPieceOpt;
                 }
             }
 
-            // Fallback if even chosenOpt has no valid sheet fit
-            let finalNesting, finalPieces, hasFemale, autoFemale, splitReason;
+            let finalNesting, finalPieces, hasFemale, autoFemale;
             if (chosenOpt && chosenOpt.bestResult) {
                 finalPieces = chosenOpt.bestResult.pieces;
                 finalNesting = chosenOpt.bestResult.nesting;
                 hasFemale = finalPieces.some(p => p.type === 'female');
                 autoFemale = !manualFemaleChecked && hasFemale;
-                splitReason = (totalWidth > chosenOpt.maxMaleCap) ? 'exceeds max sheet width' : 'cheaper than single large sheet';
             } else {
                 const fallbackCap = (chosenOpt && chosenOpt.maxMaleCap > 0) ? chosenOpt.maxMaleCap : CONSTANTS.defaultMaxSheetWidth;
                 if (!manualFemaleChecked && totalWidth <= fallbackCap) {
@@ -2265,7 +2275,6 @@
                 }
                 hasFemale = finalPieces.some(p => p.type === 'female');
                 autoFemale = !manualFemaleChecked && hasFemale;
-                splitReason = 'exceeds max sheet width';
 
                 const fbParts = [];
                 finalPieces.forEach(p => {
@@ -2313,7 +2322,7 @@
                 ui.femaleCheck.checked = true;
                 ui.femaleCheck.disabled = true;
                 ui.femaleAutoBadge.classList.remove('hidden');
-                ui.femaleAutoBadge.textContent = splitReason === 'cheaper than single large sheet' ? 'Auto (Cost)' : 'Auto';
+                ui.femaleAutoBadge.textContent = 'Auto';
                 ui.femaleLabelBox.classList.add('opacity-90');
             } else {
                 ui.femaleCheck.disabled = false;
@@ -2332,8 +2341,7 @@
                     ? `1 width (${totalWidth.toFixed(0)} mm) — 2-piece Upper/Lower section`
                     : `1 piece (${totalWidth.toFixed(0)} mm) — fits ${capLabel} max sheet`;
             } else {
-                const reasonTag = autoFemale ? ` (${splitReason})` : '';
-                ui.widthSplitHint.textContent = `${widthPlan.pieces.length} pieces (${splitSummaryText}) — 250 mm overlap${reasonTag}`;
+                ui.widthSplitHint.textContent = `${widthPlan.pieces.length} pieces (${splitSummaryText}) — 250 mm overlap`;
             }
             ui.planPieceBadge.textContent = `${widthPlan.pieces.length} Piece${widthPlan.pieces.length > 1 ? 's' : ''} (${malePieces.length}M${femalePieces.length ? ' + ' + femalePieces.length + 'F' : ''})${isSplitSection ? ' · Split Sec' : ''}`;
 
@@ -3008,7 +3016,6 @@
             const strokeW = Math.max(2, t * profileState.scale);
 
             if (isSplitSection) {
-                // --- 2-PIECE SECTION SPLIT DRAWING (Upper raised cleanly above Lower's 25mm lip) ---
                 const traceSplit = (dims, isFemale, upperColor, lowerColor) => {
                     const upperBends = [];
                     const lowerBends = [];
@@ -3027,7 +3034,6 @@
                     }
                     const cyUpper = cyLower - splitRaise;
 
-                    // 1) Upper Section (Wall Upstand + Top Horizontal)
                     const uPts = [];
                     const uRadii = [];
                     const featLen = dims.feature;
@@ -3047,7 +3053,6 @@
                     uPts.push({ x: cx + dims.top, y: cyUpper });
                     drawRoundedPolyline(ctxP, uPts, uRadii, upperColor, strokeW);
 
-                    // 2) Lower Section (25mm Top-Right Lip + Front/Chamfers + Bottom + Lip)
                     const lPts = [];
                     const lRadii = [];
                     const topLip = CONSTANTS.lowerTopLip;
@@ -3105,7 +3110,6 @@
                     femSplit = traceSplit(fExt, true, '#dc2626', '#be123c');
                 }
 
-                // Dimensions for 2-Piece Section
                 const intColor = "#1e3a8a";
                 const lowColor = "#0e7490";
                 const topY = startY + t;
@@ -3172,7 +3176,6 @@
                 maleSplit.upperBends.forEach((pt, i) => drawBadge(ctxP, pt.x, pt.y, i + 1, '#2563eb', pt.ox, pt.oy, 'male_upper'));
                 maleSplit.lowerBends.forEach((pt, i) => drawBadge(ctxP, pt.x, pt.y, i + 1, '#0891b2', pt.ox, pt.oy, 'male_lower'));
             } else {
-                // --- 1-PIECE SECTION DRAWING ---
                 const trace = (dims, isFemale, color) => {
                     const pts = [];
                     const radii = [];
@@ -3412,7 +3415,6 @@
                     drawInternalDim(ctxP, { x: startX, y: topY }, { x: startX + mInt.top, y: topY }, `Top: ${mInt.top.toFixed(1)}`, intColor, 25, { key: 'evo_top', value: mInt.top });
                     drawInternalDim(ctxP, { x: startX + mInt.top, y: topY }, { x: frontX, y: topY + cLeg }, `Chamfer: ${mInt.chamfer.toFixed(1)}`, intColor, -35, { key: 'evo_chamfer', value: mInt.chamfer });
                     drawInternalDim(ctxP, { x: frontX, y: topY + cLeg }, { x: frontX, y: botY - cLeg }, `Face: ${mInt.vert.toFixed(1)}`, intColor, -25, { key: 'evo_vert', value: mInt.vert });
-					
                     drawInternalDim(ctxP, { x: frontX, y: botY - cLeg }, { x: startX + mInt.top, y: botY }, `Chamfer: ${mInt.chamfer.toFixed(1)}`, intColor, -35, { key: 'evo_chamfer', value: mInt.chamfer });
                     drawInternalDim(ctxP, { x: startX + setback, y: botY }, { x: startX + mInt.top, y: botY }, `Bot: ${mInt.bot.toFixed(1)}`, intColor, -25, { key: 'evo_bot', value: mInt.bot });
                     drawInternalDim(ctxP, { x: startX + 35, y: topY }, { x: startX + 35, y: botY }, `Int H: ${epVert.toFixed(0)}`, intColor, 0, { key: 'evo_size', value: epVert });
@@ -3456,7 +3458,6 @@
 
                     const lipX = (fType === 'inverted') ? (startX + fOffset + setback) : (startX + setback);
                     lipBottomWorldY = startY + 2 * t + mInt.vert + mExt.lip;
-					
                     drawBreakoutLeaderDim(ctxP,
                         { x: lipX, y: startY + 2 * t + mInt.vert },
                         { x: lipX, y: lipBottomWorldY },
@@ -3771,7 +3772,6 @@
             let nextRowY = 0;
 
             if (isSplitSection) {
-                // Row 1: Upper Hood (Male & Female)
                 let row1X = 0;
                 renderVerticalStrip(s.upperMaleSegs, s.maleUpperFlat, s.upperMaleDirs, s.upperMaleAngles, '#2563eb', row1X, 0, "MALE Upper Hood", 'male_upper', maleWidthLabel);
                 row1X += barW + (((s.upperMaleSegs.length + 1) * colPx + 75) / flatState.scale);
@@ -3780,7 +3780,6 @@
                     renderVerticalStrip(s.upperFemSegs, s.femUpperFlat, s.upperMaleDirs, s.upperMaleAngles, '#dc2626', row1X, 0, "FEMALE Upper Hood", 'female_upper', femWidthLabel);
                 }
 
-                // Row 2: Lower Hood (Male & Female, with 25mm lip)
                 const row1Max = Math.max(s.maleUpperFlat, showFemale ? s.femUpperFlat : 0);
                 const row2Y = row1Max + (90 / flatState.scale);
                 let row2X = 0;
@@ -3794,13 +3793,12 @@
                 const row2Max = Math.max(s.maleLowerFlat, showFemale ? s.femLowerFlat : 0);
                 nextRowY = row2Y + row2Max + (90 / flatState.scale);
             } else {
-                // Row 1: Standard 1-Piece Hood (Male & Female)
                 let row1X = 0;
                 renderVerticalStrip(s.maleSegs, s.maleFlat, s.bendDirs, s.bendAngles, '#2563eb', row1X, 0, "MALE Hood", 'male', maleWidthLabel);
                 row1X += barW + (((s.maleSegs.length + 1) * colPx + 75) / flatState.scale);
 
                 if (showFemale) {
-                    renderVerticalStrip(s.femaleSegs, s.femaleFlat, s.bendDirs, s.bendAngles, '#dc2626', row1X, 0, "FEMALE Hood", 'female', femWidthLabel);
+				renderVerticalStrip(s.femaleSegs, s.femaleFlat, s.bendDirs, s.bendAngles, '#dc2626', row1X, 0, "FEMALE Hood", 'female', femWidthLabel);
                 }
 
                 const row1Max = Math.max(s.maleFlat, showFemale ? s.femaleFlat : 0);
@@ -3825,6 +3823,7 @@
         function initApp() {
             syncHoodStyleUI();
             syncFasciaUI();
+            updateDrawingRef();
             update();
         }
 
