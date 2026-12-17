@@ -56,7 +56,7 @@
                 border: 1px solid #000 !important;
                 padding: 4px 8px !important;
                 margin-bottom: 5px !important;
-                font-size: 10px !important;
+                font-size: 9.5px !important;
                 page-break-inside: avoid !important;
                 break-inside: avoid !important;
             }
@@ -66,7 +66,7 @@
                 grid-template-columns: 1fr 1fr !important;
                 gap: 6px !important;
                 align-items: stretch !important;
-                height: 164mm !important;
+                height: 162mm !important;
                 page-break-inside: avoid !important;
                 break-inside: avoid !important;
             }
@@ -91,14 +91,14 @@
                 break-inside: avoid !important;
             }
 
-            .profile-card-print { height: 114mm !important; }
+            .profile-card-print { height: 112mm !important; }
             .plan-card-print { height: 48mm !important; }
-            .flat-card-print { height: 164mm !important; }
+            .flat-card-print { height: 162mm !important; }
 
             .profile-card-print canvas {
                 width: 100% !important;
                 height: auto !important;
-                max-height: 105mm !important;
+                max-height: 103mm !important;
                 object-fit: contain !important;
                 margin: auto 0 !important;
             }
@@ -112,7 +112,7 @@
             .flat-card-print canvas {
                 width: 100% !important;
                 height: auto !important;
-                max-height: 155mm !important;
+                max-height: 153mm !important;
                 object-fit: contain !important;
                 margin: auto 0 !important;
             }
@@ -125,10 +125,10 @@
         <header class="mb-5 border-b border-slate-300 pb-3 flex justify-between items-center">
             <div>
                 <h1 class="text-3xl font-bold text-slate-900">SWS Custom Hood Generator</h1>
-                <p class="text-slate-500">Square Profile, 2-Sided &amp; 3-Sided Evo, Fascia, Plan View &amp; Sheet Nesting</p>
+                <p class="text-slate-500">Square Profile, 2-Sided &amp; 3-Sided Evo, 2-Piece Split, Fascia &amp; Sheet Nesting</p>
             </div>
             <div class="text-right text-xs text-slate-400 no-print">
-                <p>v9.2 | Editable Sheet Catalog &amp; Save HTML</p>
+                <p>v9.4 | 2-Piece Section Split (25 mm Lip)</p>
             </div>
             <div class="hidden print-only text-right text-xs">
                 <span class="uppercase font-bold text-slate-500 block text-[9px]">Drawing Reference</span>
@@ -162,7 +162,7 @@
                             <input type="number" id="hoodWidthInput" value="3000" step="10" min="100" class="w-full p-2 bg-slate-50 border border-slate-300 rounded font-mono font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none transition">
                             <span class="ml-2 text-xs text-slate-500">mm</span>
                         </div>
-                        <p id="widthSplitHint" class="text-[10px] text-slate-400 mt-1">Single 3 m sheet (&gt; 3000 mm auto-adds Female, 250 mm overlap)</p>
+                        <p id="widthSplitHint" class="text-[10px] text-slate-400 mt-1">Optimizes piece splits &amp; sheet costs dynamically</p>
                     </div>
                     
                     <!-- Hood Type -->
@@ -243,7 +243,7 @@
                         </select>
                     </div>
 
-                    <!-- Female & Fascia Toggles -->
+                    <!-- Female, 2-Piece Section & Fascia Toggles -->
                     <div class="mt-4 pt-4 border-t border-slate-100 space-y-3">
                         <label id="femaleLabelBox" class="flex items-center justify-between p-3 border border-blue-100 bg-blue-50 rounded-lg cursor-pointer hover:bg-blue-100 transition">
                             <div class="flex items-center">
@@ -251,6 +251,17 @@
                                 <span class="ml-3 block text-sm font-bold text-blue-900">Add Female Section</span>
                             </div>
                             <span id="femaleAutoBadge" class="hidden text-[10px] font-bold uppercase bg-blue-600 text-white px-1.5 py-0.5 rounded">Auto</span>
+                        </label>
+
+                        <label id="splitSectionBox" class="flex items-center justify-between p-3 border border-cyan-200 bg-cyan-50 rounded-lg cursor-pointer hover:bg-cyan-100 transition">
+                            <div class="flex items-center">
+                                <input type="checkbox" id="splitSectionCheckbox" class="w-4 h-4 text-cyan-700 rounded focus:ring-cyan-500">
+                                <div class="ml-3">
+                                    <span class="block text-sm font-bold text-cyan-950">2-Piece Hood (Upper/Lower)</span>
+                                    <span class="block text-[10px] text-cyan-700">25 mm lip on lower section</span>
+                                </div>
+                            </div>
+                            <span id="splitAutoBadge" class="hidden text-[10px] font-bold uppercase bg-cyan-700 text-white px-1.5 py-0.5 rounded">Auto</span>
                         </label>
 
                         <!-- Fascia Toggle & Dropdown -->
@@ -291,16 +302,18 @@
                 
                 <!-- Print Only Compact Cut List, Specs & Sheet Nesting -->
                 <div class="hidden print-summary-bar">
-                    <div class="flex justify-between items-center w-full">
-                        <div class="flex gap-4">
+                    <div class="flex justify-between items-center w-full flex-wrap gap-2">
+                        <div class="flex gap-3">
                             <span><strong>Style:</strong> <span id="printSpecStyle">--</span></span>
                             <span><strong>Width:</strong> <span id="printSpecWidth">--</span></span>
                             <span><strong>Mat:</strong> <span id="printSpecMat">--</span></span>
                             <span><strong>Rad:</strong> <span id="printSpecRad">--</span></span>
                         </div>
                         <div class="flex gap-3">
-                            <span>Male: <span id="printMaleOut" class="font-mono font-bold">--</span></span>
+                            <span id="printMaleContainer">Male: <span id="printMaleOut" class="font-mono font-bold">--</span></span>
+                            <span id="printMaleLowerContainer" class="hidden">M-Low: <span id="printMaleLowerOut" class="font-mono font-bold">--</span></span>
                             <span id="printFemaleContainer">Fem: <span id="printFemaleOut" class="font-mono font-bold">--</span></span>
+                            <span id="printFemaleLowerContainer" class="hidden">F-Low: <span id="printFemaleLowerOut" class="font-mono font-bold">--</span></span>
                             <span id="printFasciaContainer">Fascia: <span id="printFasciaOut" class="font-mono font-bold">--</span></span>
                             <span id="printFemaleFasciaContainer">Fem Fascia: <span id="printFemaleFasciaOut" class="font-mono font-bold">--</span></span>
                         </div>
@@ -369,12 +382,20 @@
                 <div class="bg-slate-800 text-white p-4 rounded-lg shadow no-print flex flex-wrap justify-between items-center gap-4">
                     <div class="flex flex-wrap gap-8">
                         <div>
-                            <span class="text-slate-400 text-xs block uppercase">Male Flat</span>
+                            <span class="text-slate-400 text-xs block uppercase" id="maleOutLabel">Male Flat</span>
                             <span id="maleTotalLength" class="text-xl font-bold font-mono">--</span>
                         </div>
+                        <div id="maleLowerResultRow" class="hidden">
+                            <span class="text-cyan-300 text-xs block uppercase">Male Lower Flat</span>
+                            <span id="maleLowerTotalLength" class="text-xl font-bold font-mono text-cyan-400">--</span>
+                        </div>
                         <div id="femaleResultRow" class="hidden">
-                            <span class="text-red-300 text-xs block uppercase">Female Flat</span>
+                            <span class="text-red-300 text-xs block uppercase" id="femaleOutLabel">Female Flat</span>
                             <span id="femaleTotalLength" class="text-xl font-bold font-mono text-red-400">--</span>
+                        </div>
+                        <div id="femaleLowerResultRow" class="hidden">
+                            <span class="text-rose-300 text-xs block uppercase">Female Lower Flat</span>
+                            <span id="femaleLowerTotalLength" class="text-xl font-bold font-mono text-rose-400">--</span>
                         </div>
                         <div id="fasciaResultRow" class="hidden">
                             <span class="text-orange-300 text-xs block uppercase" id="fasciaResultLabel">Fascia Flat</span>
@@ -396,7 +417,7 @@
                     <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex justify-between items-center">
                         <div>
                             <h3 class="font-bold text-sm text-slate-700">Sheet Nesting &amp; Material Cost</h3>
-                            <p class="text-[11px] text-slate-400">Optimal sheet selection combining hood &amp; fascia parts where possible</p>
+                            <p class="text-[11px] text-slate-400">Optimal piece splits, 2-piece section splitting &amp; sheet selection minimizing order cost</p>
                         </div>
                         <div class="text-right">
                             <span class="text-[10px] uppercase font-bold text-slate-400 block">Total Material Cost</span>
@@ -441,7 +462,6 @@
                 <div>
                     <h4 class="text-xs font-bold uppercase text-slate-500 mb-3 tracking-wide">Hood &amp; Bend Parameters</h4>
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-                        <!-- Setback Input -->
                         <div class="p-3 bg-teal-50/60 border border-teal-200 rounded-lg transition" id="setbackContainer">
                             <label class="block text-[11px] font-bold uppercase text-teal-800 mb-1">
                                 Wall Setback
@@ -454,7 +474,6 @@
                             <p id="setbackHint" class="text-[10px] text-slate-500 mt-1">Wall to Lip distance</p>
                         </div>
 
-                        <!-- Lip Length -->
                         <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg transition" id="lipContainer">
                             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">
                                 Lip Downstand
@@ -467,7 +486,6 @@
                             <p class="text-[10px] text-slate-400 mt-1">Vertical drop at bottom</p>
                         </div>
 
-                        <!-- Radius Input -->
                         <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
                             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Bend Radius (Int)</label>
                             <div class="flex items-center">
@@ -477,7 +495,6 @@
                             <p class="text-[10px] text-slate-400 mt-1">Internal folder radius</p>
                         </div>
 
-                        <!-- Offset Input -->
                         <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
                             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Offset (Gap)</label>
                             <div class="flex items-center">
@@ -515,7 +532,6 @@
                         </table>
                     </div>
 
-                    <!-- Add New Sheet Trigger & Inline Form -->
                     <div class="mt-3">
                         <button id="showAddSheetBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100 text-xs font-bold transition">
                             <span class="text-base leading-none">+</span>
@@ -541,20 +557,20 @@
                                 </div>
                                 <div class="col-span-1">
                                     <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Length (mm)</label>
-                                    <input id="newSheetLen" type="number" step="1" min="100" placeholder="3000" class="w-full p-1.5 bg-white border border-slate-300 rounded font-mono text-xs text-slate-900">
+                                    <input id="newSheetLen" type="number" step="1" min="100" placeholder="4000" class="w-full p-1.5 bg-white border border-slate-300 rounded font-mono text-xs text-slate-900">
                                 </div>
                                 <div class="col-span-1">
                                     <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Width (mm)</label>
-                                    <input id="newSheetWid" type="number" step="1" min="100" placeholder="1250" class="w-full p-1.5 bg-white border border-slate-300 rounded font-mono text-xs text-slate-900">
+                                    <input id="newSheetWid" type="number" step="1" min="100" placeholder="1000" class="w-full p-1.5 bg-white border border-slate-300 rounded font-mono text-xs text-slate-900">
                                 </div>
                                 <div class="col-span-1">
                                     <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Cost (£)</label>
-                                    <input id="newSheetCost" type="number" step="0.01" min="0" placeholder="25.00" class="w-full p-1.5 bg-white border border-slate-300 rounded font-mono text-xs text-slate-900">
+                                    <input id="newSheetCost" type="number" step="0.01" min="0" placeholder="32.00" class="w-full p-1.5 bg-white border border-slate-300 rounded font-mono text-xs text-slate-900">
                                 </div>
                                 <div class="col-span-2 sm:col-span-6">
                                     <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Description</label>
                                     <div class="flex gap-2">
-                                        <input id="newSheetDesc" type="text" placeholder="e.g. 0.9mm Galvanised Steel Sheet 3m x 1.25m" class="flex-1 p-1.5 bg-white border border-slate-300 rounded text-xs text-slate-900">
+                                        <input id="newSheetDesc" type="text" placeholder="e.g. 0.9mm Galvanised Steel Sheet 4m x 1m" class="flex-1 p-1.5 bg-white border border-slate-300 rounded text-xs text-slate-900">
                                         <button id="confirmAddSheetBtn" type="button" class="px-4 py-1.5 bg-blue-600 text-white rounded text-xs font-bold hover:bg-blue-700 transition shrink-0">Add Sheet</button>
                                     </div>
                                 </div>
@@ -590,9 +606,10 @@
             feature: 50,
             evoFeature: 30,
             evoLip: 30,
+            lowerTopLip: 25,
             fasciaReturn: 30,
             kFactor: 0.45,
-            maxSheetWidth: 3000,
+            defaultMaxSheetWidth: 3000,
             overlap: 250,
             minFemaleWidth: 1000
         };
@@ -629,6 +646,7 @@
         let autoScaleFlat = true;
 
         let manualFemaleChecked = false;
+        let manualSplitChecked = false;
         let customFeatureLen = null;
         let customFasciaReturnLen = null;
         let customEvoOverrides = {};
@@ -704,6 +722,11 @@
             femaleCheck: document.getElementById('femaleCheckbox'),
             femaleLabelBox: document.getElementById('femaleLabelBox'),
             femaleAutoBadge: document.getElementById('femaleAutoBadge'),
+
+            splitCheck: document.getElementById('splitSectionCheckbox'),
+            splitBox: document.getElementById('splitSectionBox'),
+            splitAutoBadge: document.getElementById('splitAutoBadge'),
+
             gapInput: document.getElementById('gapInput'),
 
             fasciaCheck: document.getElementById('fasciaCheckbox'),
@@ -713,18 +736,29 @@
 
             planPieceBadge: document.getElementById('planPieceBadge'),
 
+            maleOutLabel: document.getElementById('maleOutLabel'),
             maleOut: document.getElementById('maleTotalLength'),
+            maleLowerRow: document.getElementById('maleLowerResultRow'),
+            maleLowerOut: document.getElementById('maleLowerTotalLength'),
+            femaleOutLabel: document.getElementById('femaleOutLabel'),
             femaleOut: document.getElementById('femaleTotalLength'),
             femaleRow: document.getElementById('femaleResultRow'),
+            femaleLowerRow: document.getElementById('femaleLowerResultRow'),
+            femaleLowerOut: document.getElementById('femaleLowerTotalLength'),
             fasciaOut: document.getElementById('fasciaTotalLength'),
             fasciaRow: document.getElementById('fasciaResultRow'),
             fasciaResultLabel: document.getElementById('fasciaResultLabel'),
             femaleFasciaOut: document.getElementById('femaleFasciaTotalLength'),
             femaleFasciaRow: document.getElementById('femaleFasciaResultRow'),
 
+            printMaleContainer: document.getElementById('printMaleContainer'),
             printMale: document.getElementById('printMaleOut'),
+            printMaleLowerContainer: document.getElementById('printMaleLowerContainer'),
+            printMaleLower: document.getElementById('printMaleLowerOut'),
             printFem: document.getElementById('printFemaleOut'),
             printFemCont: document.getElementById('printFemaleContainer'),
+            printFemaleLowerContainer: document.getElementById('printFemaleLowerContainer'),
+            printFemaleLower: document.getElementById('printFemaleLowerOut'),
             printFascia: document.getElementById('printFasciaOut'),
             printFasciaCont: document.getElementById('printFasciaContainer'),
             printFemaleFascia: document.getElementById('printFemaleFasciaOut'),
@@ -747,7 +781,7 @@
         // --- Stock Settings Table & Add/Save HTML Logic ---
         function renderStockSettingsTable() {
             ui.stockSettingsTableBody.innerHTML = '';
-            SHEET_STOCK.forEach((sheet, idx) => {
+            SHEET_STOCK.forEach((sheet) => {
                 if (sheet.enabled === undefined) sheet.enabled = true;
                 const tr = document.createElement('tr');
                 tr.className = sheet.enabled ? 'bg-white' : 'bg-slate-50 opacity-50';
@@ -838,7 +872,6 @@
             ui.addSheetError.classList.add('hidden');
         });
 
-        // Auto-extract dimensions/thickness from description if user types description first
         ui.newSheetDesc.addEventListener('input', () => {
             const desc = ui.newSheetDesc.value;
             const thickMatch = desc.match(/(0\.9|1\.5)\s*mm/i);
@@ -915,7 +948,6 @@
         });
 
         ui.saveHtmlBtn.addEventListener('click', () => {
-            // Permanently remove unticked sheets from active catalog
             SHEET_STOCK = SHEET_STOCK.filter(s => s.enabled !== false).map(s => ({
                 code: s.code,
                 desc: s.desc,
@@ -930,12 +962,10 @@
 
             const clone = document.documentElement.cloneNode(true);
 
-            // Strip Tailwind runtime-injected styles while keeping #appCustomStyle
             clone.querySelectorAll('head style').forEach(st => {
                 if (st.id !== 'appCustomStyle') st.remove();
             });
 
-            // Clean runtime modal/table states in cloned HTML
             const modalEl = clone.querySelector('#settingsModal');
             if (modalEl) { modalEl.classList.add('hidden'); modalEl.classList.remove('flex'); }
             const addRowEl = clone.querySelector('#addSheetFormRow');
@@ -949,7 +979,6 @@
             const inlineEd = clone.querySelector('#inlineDimEditor');
             if (inlineEd) inlineEd.classList.add('hidden');
 
-            // Inject updated SHEET_STOCK into cloned script
             const scriptEl = clone.querySelector('#mainAppScript');
             const formattedRows = SHEET_STOCK.map(s =>
                 `            { code: ${JSON.stringify(s.code)}, desc: ${JSON.stringify(s.desc)}, t: ${s.t}, len: ${s.len}, wid: ${s.wid}, cost: ${s.cost.toFixed(2)} }`
@@ -1025,99 +1054,6 @@
             update();
         }
 
-        // --- Width Splitting Logic (3m max sheet, 250mm overlap, min 1000mm female) ---
-        function computeWidthPieces(totalW, wantFemale) {
-            const MAX_W = CONSTANTS.maxSheetWidth;   // 3000
-            const OV = CONSTANTS.overlap;            // 250
-            const MIN_F = CONSTANTS.minFemaleWidth;  // 1000
-            const pieces = [];
-
-            if (totalW <= MAX_W && !wantFemale) {
-                pieces.push({ type: 'male', width: totalW, xStart: 0, xEnd: totalW, label: 'Male' });
-                return { pieces, hasFemale: false, autoFemale: false };
-            }
-
-            if (totalW <= MAX_W && wantFemale) {
-                if (totalW >= 1750) {
-                    const femW = MIN_F;
-                    const maleW = totalW - femW + OV;
-                    pieces.push({ type: 'male', width: maleW, xStart: 0, xEnd: maleW, label: 'Male' });
-                    pieces.push({ type: 'female', width: femW, xStart: maleW - OV, xEnd: totalW, label: 'Female' });
-                } else {
-                    pieces.push({ type: 'male', width: totalW, xStart: 0, xEnd: totalW, label: 'Male' });
-                    pieces.push({ type: 'female', width: totalW, xStart: 0, xEnd: totalW, label: 'Female' });
-                }
-                return { pieces, hasFemale: true, autoFemale: false };
-            }
-
-            if (totalW <= 5750) {
-                let maleW = Math.min(MAX_W, totalW - MIN_F + OV);
-                let femW = totalW - maleW + OV;
-                pieces.push({ type: 'male', width: maleW, xStart: 0, xEnd: maleW, label: 'Male' });
-                pieces.push({ type: 'female', width: femW, xStart: maleW - OV, xEnd: totalW, label: 'Female' });
-                return { pieces, hasFemale: true, autoFemale: true };
-            }
-
-            let k = 2;
-            while ((k * MAX_W + (k - 1) * MAX_W - 2 * (k - 1) * OV) < totalW) {
-                k++;
-            }
-            const numFem = k - 1;
-            const totalOverlaps = 2 * numFem;
-            const sumAllWidths = totalW + totalOverlaps * OV;
-            const maxMaleSum = k * MAX_W;
-            let totalFemW = Math.max(numFem * MIN_F, sumAllWidths - maxMaleSum);
-            let totalMaleW = sumAllWidths - totalFemW;
-
-            if (k === 2 && (totalMaleW % 2 !== 0) && totalFemW < numFem * MAX_W) {
-                totalFemW += 1;
-                totalMaleW -= 1;
-            }
-
-            const maleWidths = [];
-            let remM = totalMaleW;
-            for (let i = 0; i < k; i++) {
-                const w = (i === k - 1) ? remM : Math.floor(remM / (k - i));
-                maleWidths.push(w);
-                remM -= w;
-            }
-
-            const femWidths = [];
-            let remF = totalFemW;
-            for (let i = 0; i < numFem; i++) {
-                const w = (i === numFem - 1) ? remF : Math.floor(remF / (numFem - i));
-                femWidths.push(w);
-                remF -= w;
-            }
-
-            let cursor = 0;
-            for (let i = 0; i < k; i++) {
-                const mw = maleWidths[i];
-                pieces.push({
-                    type: 'male',
-                    width: mw,
-                    xStart: cursor,
-                    xEnd: cursor + mw,
-                    label: k > 1 ? `Male ${i + 1}` : 'Male'
-                });
-                cursor += mw;
-                if (i < numFem) {
-                    const fw = femWidths[i];
-                    const fStart = cursor - OV;
-                    pieces.push({
-                        type: 'female',
-                        width: fw,
-                        xStart: fStart,
-                        xEnd: fStart + fw,
-                        label: numFem > 1 ? `Female ${i + 1}` : 'Female'
-                    });
-                    cursor = fStart + fw - OV;
-                }
-            }
-
-            return { pieces, hasFemale: true, autoFemale: true };
-        }
-
         // --- 2D Guillotine Sheet Nesting & Optimal Bitmask DP Solver ---
         function canPackPartsOnSheet(parts, sheet) {
             if (parts.length === 0) return true;
@@ -1173,7 +1109,7 @@
 
         function computeOptimalSheetNesting(partsList, t) {
             const N = partsList.length;
-            if (N === 0) return { groups: [], totalCost: 0, warnings: [] };
+            if (N === 0) return { groups: [], totalCost: 0, totalSheets: 0, warnings: [] };
 
             const availableSheets = SHEET_STOCK
                 .filter(s => s.enabled !== false && Math.abs(s.t - t) < 0.05)
@@ -1182,7 +1118,7 @@
             const warnings = [];
             if (availableSheets.length === 0) {
                 warnings.push(`No ${t} mm sheets are currently ticked in Settings.`);
-                return { groups: [], totalCost: 0, warnings };
+                return { groups: [], totalCost: 0, totalSheets: 0, warnings };
             }
 
             const totalMasks = 1 << N;
@@ -1222,7 +1158,7 @@
                 oversized.forEach(p => {
                     warnings.push(`${p.label} (${p.w.toFixed(0)} × ${p.h.toFixed(1)} mm) exceeds selected ${t} mm sheet dimensions.`);
                 });
-                return { groups: [], totalCost: 0, warnings };
+                return { groups: [], totalCost: 0, totalSheets: 0, warnings };
             }
 
             const sheetInstances = [];
@@ -1251,8 +1187,209 @@
             return {
                 groups: Array.from(groupMap.values()),
                 totalCost: dpCost[fullMask],
+                totalSheets: sheetInstances.length,
                 warnings
             };
+        }
+
+        // --- Dynamic Width Splitting + 2-Piece Section Split Optimizer ---
+        function getMaxWidthForHeight(sheet, reqH) {
+            return Math.max(reqH <= sheet.wid ? sheet.len : 0, reqH <= sheet.len ? sheet.wid : 0);
+        }
+
+        function buildAlternatingChain(totalW, k, totalFemW) {
+            const OV = CONSTANTS.overlap;
+            const numFem = k - 1;
+            let totalMaleW = totalW + 2 * numFem * OV - totalFemW;
+            let femTotal = totalFemW;
+
+            if (k === 2 && (totalMaleW % 2 !== 0) && femTotal + 1 <= numFem * 10000) {
+                femTotal += 1;
+                totalMaleW -= 1;
+            }
+
+            const maleWidths = [];
+            let remM = totalMaleW;
+            for (let i = 0; i < k; i++) {
+                const w = (i === k - 1) ? remM : Math.floor(remM / (k - i));
+                maleWidths.push(w);
+                remM -= w;
+            }
+
+            const femWidths = [];
+            let remF = femTotal;
+            for (let i = 0; i < numFem; i++) {
+                const w = (i === numFem - 1) ? remF : Math.floor(remF / (numFem - i));
+                femWidths.push(w);
+                remF -= w;
+            }
+
+            const pieces = [];
+            let cursor = 0;
+            for (let i = 0; i < k; i++) {
+                const mw = maleWidths[i];
+                pieces.push({
+                    type: 'male',
+                    width: mw,
+                    xStart: cursor,
+                    xEnd: cursor + mw,
+                    label: k > 1 ? `Male ${i + 1}` : 'Male'
+                });
+                cursor += mw;
+                if (i < numFem) {
+                    const fw = femWidths[i];
+                    const fStart = cursor - OV;
+                    pieces.push({
+                        type: 'female',
+                        width: fw,
+                        xStart: fStart,
+                        xEnd: fStart + fw,
+                        label: numFem > 1 ? `Female ${i + 1}` : 'Female'
+                    });
+                    cursor = fStart + fw - OV;
+                }
+            }
+            return pieces;
+        }
+
+        function optimizeWidthPlansForSection(totalWidth, t, maleHeights, femHeights, fasciaData, forceFemale) {
+            const OV = CONSTANTS.overlap;
+            const MIN_F = CONSTANTS.minFemaleWidth;
+            const activeSheets = SHEET_STOCK.filter(s => s.enabled !== false && Math.abs(s.t - t) < 0.05);
+
+            const reqMaleH = Math.max(...maleHeights, fasciaData ? fasciaData.flatLen : 0);
+            const reqFemH = Math.max(...femHeights, (fasciaData && fasciaData.female) ? fasciaData.female.flatLen : 0);
+
+            const maleCapsSet = new Set();
+            const femCapsSet = new Set();
+            activeSheets.forEach(s => {
+                const mc = getMaxWidthForHeight(s, reqMaleH);
+                if (mc > 0) maleCapsSet.add(mc);
+                const fc = getMaxWidthForHeight(s, reqFemH);
+                if (fc > 0) femCapsSet.add(fc);
+            });
+
+            const maleCaps = Array.from(maleCapsSet).sort((a, b) => a - b);
+            const femCaps = Array.from(femCapsSet).sort((a, b) => a - b);
+            const maxMaleCap = maleCaps.length ? maleCaps[maleCaps.length - 1] : 0;
+            const maxFemCap = femCaps.length ? femCaps[femCaps.length - 1] : 0;
+
+            const candidatePlans = [];
+            const seenKeys = new Set();
+            const addPlan = (pieces) => {
+                if (!pieces || pieces.length === 0) return;
+                if (pieces.some(p => p.width < 1)) return;
+                const key = pieces.map(p => `${p.type}:${p.width}`).join('|');
+                if (seenKeys.has(key)) return;
+                seenKeys.add(key);
+                candidatePlans.push(pieces);
+            };
+
+            if (!forceFemale && totalWidth <= maxMaleCap) {
+                addPlan([{ type: 'male', width: totalWidth, xStart: 0, xEnd: totalWidth, label: 'Male' }]);
+            }
+
+            if (totalWidth < 1750 && forceFemale && totalWidth <= maxMaleCap && totalWidth <= maxFemCap) {
+                addPlan([
+                    { type: 'male', width: totalWidth, xStart: 0, xEnd: totalWidth, label: 'Male' },
+                    { type: 'female', width: totalWidth, xStart: 0, xEnd: totalWidth, label: 'Female' }
+                ]);
+            } else if (totalWidth >= 1750 && maxMaleCap > 0 && maxFemCap > 0) {
+                maleCaps.forEach(mCap => {
+                    const maleW = Math.min(mCap, totalWidth - MIN_F + OV);
+                    const femW = totalWidth - maleW + OV;
+                    if (maleW >= 500 && maleW <= maxMaleCap && femW >= MIN_F && femW <= maxFemCap) {
+                        addPlan([
+                            { type: 'male', width: maleW, xStart: 0, xEnd: maleW, label: 'Male' },
+                            { type: 'female', width: femW, xStart: maleW - OV, xEnd: totalWidth, label: 'Female' }
+                        ]);
+                    }
+                });
+                femCaps.forEach(fCap => {
+                    if (fCap < MIN_F) return;
+                    const femW = Math.min(fCap, totalWidth - 500 + OV);
+                    const maleW = totalWidth - femW + OV;
+                    if (maleW >= 500 && maleW <= maxMaleCap && femW >= MIN_F && femW <= maxFemCap) {
+                        addPlan([
+                            { type: 'male', width: maleW, xStart: 0, xEnd: maleW, label: 'Male' },
+                            { type: 'female', width: femW, xStart: maleW - OV, xEnd: totalWidth, label: 'Female' }
+                        ]);
+                    }
+                });
+            }
+
+            if (maxMaleCap > 0 && maxFemCap >= MIN_F) {
+                const maxK = Math.min(6, Math.ceil(totalWidth / 1000) + 1);
+                for (let k = 2; k <= maxK; k++) {
+                    const numFem = k - 1;
+                    const maxReach = k * maxMaleCap + numFem * maxFemCap - 2 * numFem * OV;
+                    const minReach = k * 500 + numFem * MIN_F - 2 * numFem * OV;
+                    if (totalWidth > maxReach || totalWidth < minReach) continue;
+
+                    const sumAll = totalWidth + 2 * numFem * OV;
+
+                    maleCaps.forEach(mCap => {
+                        const totalFemW = Math.max(numFem * MIN_F, sumAll - k * mCap);
+                        const pieces = buildAlternatingChain(totalWidth, k, totalFemW);
+                        const valid = pieces.every(p => p.type === 'male'
+                            ? (p.width >= 500 && p.width <= maxMaleCap)
+                            : (p.width >= MIN_F && p.width <= maxFemCap));
+                        if (valid) addPlan(pieces);
+                    });
+
+                    femCaps.forEach(fCap => {
+                        if (fCap < MIN_F) return;
+                        const totalFemW = Math.min(numFem * fCap, sumAll - k * 500);
+                        if (totalFemW < numFem * MIN_F) return;
+                        const pieces = buildAlternatingChain(totalWidth, k, totalFemW);
+                        const valid = pieces.every(p => p.type === 'male'
+                            ? (p.width >= 500 && p.width <= maxMaleCap)
+                            : (p.width >= MIN_F && p.width <= maxFemCap));
+                        if (valid) addPlan(pieces);
+                    });
+                }
+            }
+
+            let bestResult = null;
+            candidatePlans.forEach(pieces => {
+                const parts = [];
+                pieces.forEach(p => {
+                    const hList = p.type === 'male' ? maleHeights : femHeights;
+                    hList.forEach((hVal, idx) => {
+                        const suffix = hList.length === 2 ? (idx === 0 ? ' Upper' : ' Lower') : '';
+                        parts.push({ label: `${p.label}${suffix} Hood`, w: p.width, h: hVal });
+                    });
+                });
+                if (fasciaData) {
+                    pieces.forEach(p => {
+                        const h = (p.type === 'female' && fasciaData.female) ? fasciaData.female.flatLen : fasciaData.flatLen;
+                        parts.push({ label: `${p.label} Fascia`, w: p.width, h });
+                    });
+                }
+
+                const nesting = computeOptimalSheetNesting(parts, t);
+                if (nesting.groups.length === 0) return;
+
+                const score = {
+                    cost: nesting.totalCost,
+                    numPieces: pieces.length,
+                    totalSheets: nesting.totalSheets
+                };
+
+                if (!bestResult) {
+                    bestResult = { pieces, nesting, score };
+                } else {
+                    const costDiff = score.cost - bestResult.score.cost;
+                    const betterCost = costDiff < -0.005;
+                    const sameCostFewerPieces = Math.abs(costDiff) <= 0.005 && score.numPieces < bestResult.score.numPieces;
+                    const samePiecesFewerSheets = Math.abs(costDiff) <= 0.005 && score.numPieces === bestResult.score.numPieces && score.totalSheets < bestResult.score.totalSheets;
+                    if (betterCost || sameCostFewerPieces || samePiecesFewerSheets) {
+                        bestResult = { pieces, nesting, score };
+                    }
+                }
+            });
+
+            return { bestResult, maxMaleCap, maxFemCap };
         }
 
         // --- UI Sync for Fascia ---
@@ -1268,6 +1405,7 @@
         function syncHoodStyleUI(prevStyle) {
             const hoodStyle = ui.hoodType.value;
             const isEvo = (hoodStyle === '3sided_evo' || hoodStyle === '2sided_evo');
+            const isTwoSided = (hoodStyle === '2sided' || hoodStyle === '2sided_evo');
             const allowedSizes = isEvo ? EVO_SIZES : STANDARD_SIZES;
             const prevVal = ui.topSide.value;
             let currentSize = prevVal === 'custom' ? 'custom' : (parseInt(prevVal, 10) || 300);
@@ -1319,6 +1457,15 @@
                 ui.customEvoSizeInput.value = numVal;
             }
 
+            if (isTwoSided) {
+                ui.splitCheck.checked = false;
+                ui.splitCheck.disabled = true;
+                ui.splitBox.classList.add('opacity-50');
+                ui.splitAutoBadge.classList.add('hidden');
+            } else {
+                ui.splitBox.classList.remove('opacity-50');
+            }
+
             if (isEvo) {
                 ui.topSideHint.textContent = 'Evo sizes: 300 – 450 mm, or Custom / click dims';
                 ui.setbackInput.disabled = true;
@@ -1356,7 +1503,7 @@
         // --- Events ---
         let lastStyle = ui.hoodType.value;
         const changeInputs = [
-            ui.hoodType, ui.topSide, ui.feature, ui.thick, ui.femaleCheck,
+            ui.hoodType, ui.topSide, ui.feature, ui.thick, ui.femaleCheck, ui.splitCheck,
             ui.gapInput, ui.lipInput, ui.setbackInput, ui.radiusInput,
             ui.customTopInput, ui.customVertInput, ui.customEvoSizeInput,
             ui.fasciaCheck, ui.fasciaStyle, ui.hoodWidth
@@ -1371,6 +1518,9 @@
                 syncHoodStyleUI();
             } else if (el === ui.femaleCheck) {
                 manualFemaleChecked = ui.femaleCheck.checked;
+            } else if (el === ui.splitCheck) {
+                manualSplitChecked = ui.splitCheck.checked;
+                selectedBend = null;
             } else if (el === ui.fasciaCheck) {
                 syncFasciaUI();
                 selectedBend = null;
@@ -1727,13 +1877,13 @@
         function redrawProfileOnly() {
             if (!lastFrameState) return;
             const s = lastFrameState;
-            drawProfile(s.maleExt, s.femExt, s.featureType, s.t, s.radiusVal, s.hasFemale, s.hoodStyle, s.gap, s.epTop, s.epVert, s.maleInt, s.setbackVal, s.fasciaData);
+            drawProfile(s.maleExt, s.femExt, s.featureType, s.t, s.radiusVal, s.hasFemale, s.hoodStyle, s.gap, s.epTop, s.epVert, s.maleInt, s.setbackVal, s.fasciaData, s.isSplitSection);
         }
 
         function redrawFlatOnly() {
             if (!lastFrameState) return;
             const s = lastFrameState;
-            drawFlat(s.maleSegs, s.femaleSegs, s.maleFlat, s.femaleFlat, s.bendDirs, s.bendAngles, s.t, s.radiusVal, s.hasFemale, s.fasciaData, s.widthPlan);
+            drawFlat(s);
         }
 
         function update() {
@@ -1747,30 +1897,7 @@
 
             updateResetButtonsState();
 
-            // Overall Width & Auto-Female Sync
             const totalWidth = Math.max(100, parseFloat(ui.hoodWidth.value) || 3000);
-            if (totalWidth > CONSTANTS.maxSheetWidth) {
-                ui.femaleCheck.checked = true;
-                ui.femaleCheck.disabled = true;
-                ui.femaleAutoBadge.classList.remove('hidden');
-                ui.femaleLabelBox.classList.add('opacity-90');
-            } else {
-                ui.femaleCheck.disabled = false;
-                ui.femaleCheck.checked = manualFemaleChecked;
-                ui.femaleAutoBadge.classList.add('hidden');
-                ui.femaleLabelBox.classList.remove('opacity-90');
-            }
-
-            const widthPlan = computeWidthPieces(totalWidth, ui.femaleCheck.checked);
-            const hasFemale = widthPlan.hasFemale;
-
-            const malePieces = widthPlan.pieces.filter(p => p.type === 'male');
-            const femalePieces = widthPlan.pieces.filter(p => p.type === 'female');
-            const splitSummaryText = widthPlan.pieces.map(p => `${p.label}: ${p.width.toFixed(0)}`).join(' + ');
-            ui.widthSplitHint.textContent = widthPlan.pieces.length === 1
-                ? `1 piece (${totalWidth.toFixed(0)} mm) — fits 3 m sheet`
-                : `${widthPlan.pieces.length} pieces (${splitSummaryText}) — 250 mm overlap`;
-            ui.planPieceBadge.textContent = `${widthPlan.pieces.length} Piece${widthPlan.pieces.length > 1 ? 's' : ''} (${malePieces.length}M${femalePieces.length ? ' + ' + femalePieces.length + 'F' : ''})`;
 
             let size, epTop, epVert;
             if (isEvoAny) {
@@ -1805,11 +1932,19 @@
             ui.featureLabel.innerText = isTwoSidedAny ? "Ceiling Fixing Flange" : "Wall Upstand";
 
             const fOffset = gap + t;
+            const lowerTopLip = CONSTANTS.lowerTopLip; // 25mm lip on lower section
+
+            // --- 1-Piece Cross-Section Profiles (Male & Female) ---
             let maleExt, femExt, maleInt;
             let maleSegs = [];
             let femaleSegs = [];
             let bendDirs = [];
             let bendAngles = [];
+
+            // --- 2-Piece Cross-Section Profiles (Upper + Lower, for 3-Sided & 3-Sided Evo) ---
+            let upperMaleSegs = [], upperMaleDirs = [], upperMaleAngles = [];
+            let lowerMaleSegs = [], lowerMaleDirs = [], lowerMaleAngles = [];
+            let upperFemSegs = [], lowerFemSegs = [];
 
             if (isThreeSidedEvo) {
                 const featVal = customEvoOverrides.feature !== undefined ? customEvoOverrides.feature : CONSTANTS.evoFeature;
@@ -1838,7 +1973,6 @@
                 } else if (featureType === 'inverted') {
                     maleSegs.push(maleExt.feature); bendDirs.push("UP"); bendAngles.push(90);
                 }
-
                 maleSegs.push(maleExt.top);     bendDirs.push("DOWN"); bendAngles.push(45);
                 maleSegs.push(maleExt.chamfer); bendDirs.push("DOWN"); bendAngles.push(45);
                 maleSegs.push(maleExt.vert);    bendDirs.push("DOWN"); bendAngles.push(45);
@@ -1859,10 +1993,25 @@
                     lip: Math.max(10, lipVal - fOffset)
                 };
 
-                if (hasFemale) {
-                    if (featureType !== 'none') femaleSegs.push(femExt.feature);
-                    femaleSegs.push(femExt.top, femExt.chamfer, femExt.vert, femExt.chamfer, femExt.bot, femExt.lip);
+                if (featureType !== 'none') femaleSegs.push(femExt.feature);
+                femaleSegs.push(femExt.top, femExt.chamfer, femExt.vert, femExt.chamfer, femExt.bot, femExt.lip);
+
+                // 2-Piece Split for 3-Sided Evo: Upper (feature + topInt + t*TAN_22_5) & Lower (25mm lip + chamfers + vert + bot + lip)
+                if (featureType === 'upstand') {
+                    upperMaleSegs.push(maleExt.feature); upperMaleDirs.push("DOWN"); upperMaleAngles.push(90);
+                    upperFemSegs.push(femExt.feature);
+                } else if (featureType === 'inverted') {
+                    upperMaleSegs.push(maleExt.feature); upperMaleDirs.push("UP"); upperMaleAngles.push(90);
+                    upperFemSegs.push(femExt.feature);
                 }
+                upperMaleSegs.push(maleExt.top);
+                upperFemSegs.push(femExt.top);
+
+                lowerMaleSegs = [lowerTopLip + (t * TAN_22_5), maleExt.chamfer, maleExt.vert, maleExt.chamfer, maleExt.bot, maleExt.lip];
+                lowerMaleDirs = ["DOWN", "DOWN", "DOWN", "DOWN", "DOWN"];
+                lowerMaleAngles = [45, 45, 45, 45, 90];
+
+                lowerFemSegs = [lowerTopLip + ((t + fOffset) * TAN_22_5), femExt.chamfer, femExt.vert, femExt.chamfer, femExt.bot, femExt.lip];
             } else if (isTwoSidedEvo) {
                 const featVal = customEvoOverrides.feature !== undefined ? customEvoOverrides.feature : CONSTANTS.evoFeature;
                 const chamferLeg = customEvoOverrides.chamferLeg !== undefined ? customEvoOverrides.chamferLeg : (0.25 * size);
@@ -1904,10 +2053,8 @@
                     lip: Math.max(10, lipVal - fOffset)
                 };
 
-                if (hasFemale) {
-                    if (featureType !== 'none') femaleSegs.push(femExt.feature);
-                    femaleSegs.push(femExt.vert, femExt.chamfer, femExt.bot, femExt.lip);
-                }
+                if (featureType !== 'none') femaleSegs.push(femExt.feature);
+                femaleSegs.push(femExt.vert, femExt.chamfer, femExt.bot, femExt.lip);
             } else {
                 const featVal = customFeatureLen !== null ? customFeatureLen : CONSTANTS.feature;
                 const epBotReturn = Math.max(10, epTop - setbackVal);
@@ -1976,20 +2123,44 @@
                     lip: Math.max(10, lipVal - fOffset)
                 };
 
-                if (hasFemale) {
-                    if (isTwoSidedStd) {
-                        if (featureType !== 'none') femaleSegs.push(femExt.feature);
-                        femaleSegs.push(femExt.vert, femExt.bot, femExt.lip);
-                    } else {
-                        if (featureType !== 'none') femaleSegs.push(femExt.feature);
-                        femaleSegs.push(femExt.top, femExt.vert, femExt.bot, femExt.lip);
+                if (isTwoSidedStd) {
+                    if (featureType !== 'none') femaleSegs.push(femExt.feature);
+                    femaleSegs.push(femExt.vert, femExt.bot, femExt.lip);
+                } else {
+                    if (featureType !== 'none') femaleSegs.push(femExt.feature);
+                    femaleSegs.push(femExt.top, femExt.vert, femExt.bot, femExt.lip);
+
+                    // 2-Piece Split for 3-Sided Full Box:
+                    // Upper: [feature (if any), epTop + t]
+                    // Lower: [25, epVert + 2*t, epBotReturn + t, lipVal]
+                    if (featureType === 'upstand') {
+                        upperMaleSegs.push(maleExt.feature); upperMaleDirs.push("DOWN"); upperMaleAngles.push(90);
+                        upperFemSegs.push(femExt.feature);
+                    } else if (featureType === 'inverted') {
+                        upperMaleSegs.push(maleExt.feature); upperMaleDirs.push("UP"); upperMaleAngles.push(90);
+                        upperFemSegs.push(femExt.feature);
                     }
+                    upperMaleSegs.push(maleExt.top);
+                    upperFemSegs.push(femExt.top);
+
+                    lowerMaleSegs = [lowerTopLip, maleExt.vert, maleExt.bot, maleExt.lip];
+                    lowerMaleDirs = ["DOWN", "DOWN", "DOWN"];
+                    lowerMaleAngles = [90, 90, 90];
+
+                    lowerFemSegs = [lowerTopLip, femExt.vert, femExt.bot, femExt.lip];
                 }
             }
 
-            // --- Fascia Calculations ---
-            ui.fasciaHeightReadout.textContent = `Height matches End Plate: ${epVert.toFixed(0)} mm`;
+            const maleFlat = computeFlatLength(maleSegs, bendAngles, t, radiusVal);
+            const femaleFlat = computeFlatLength(femaleSegs, bendAngles, t, radiusVal);
 
+            const maleUpperFlat = upperMaleSegs.length ? computeFlatLength(upperMaleSegs, upperMaleAngles, t, radiusVal) : 0;
+            const maleLowerFlat = lowerMaleSegs.length ? computeFlatLength(lowerMaleSegs, lowerMaleAngles, t, radiusVal) : 0;
+            const femUpperFlat = upperFemSegs.length ? computeFlatLength(upperFemSegs, upperMaleAngles, t, radiusVal) : 0;
+            const femLowerFlat = lowerFemSegs.length ? computeFlatLength(lowerFemSegs, lowerMaleAngles, t, radiusVal) : 0;
+
+            // --- Fascia Base Calculations ---
+            ui.fasciaHeightReadout.textContent = `Height matches End Plate: ${epVert.toFixed(0)} mm`;
             const hasFascia = ui.fasciaCheck.checked;
             let fasciaData = null;
             if (hasFascia) {
@@ -1997,45 +2168,17 @@
                 const fHeight = epVert;
                 const fReturn = customFasciaReturnLen !== null ? customFasciaReturnLen : CONSTANTS.fasciaReturn;
 
-                let fSegs = [];
-                let fDirs = [];
-                let fAngles = [];
-
-                if (fStyle === 'c_section') {
-                    fSegs = [fReturn + t, fHeight + (2 * t), fReturn + t];
-                    fDirs = ["DOWN", "DOWN"];
-                    fAngles = [90, 90];
-                } else {
-                    fSegs = [fReturn + t, fHeight + t];
-                    fDirs = ["DOWN"];
-                    fAngles = [90];
-                }
-
+                const fSegs = (fStyle === 'c_section')
+                    ? [fReturn + t, fHeight + (2 * t), fReturn + t]
+                    : [fReturn + t, fHeight + t];
+                const fDirs = (fStyle === 'c_section') ? ["DOWN", "DOWN"] : ["DOWN"];
+                const fAngles = (fStyle === 'c_section') ? [90, 90] : [90];
                 const fFlat = computeFlatLength(fSegs, fAngles, t, radiusVal);
 
-                let femFascia = null;
-                if (hasFemale) {
-                    let ffSegs = [];
-                    if (fStyle === 'c_section') {
-                        ffSegs = [
-                            fReturn + t + fOffset,
-                            fHeight + (2 * t) + (2 * fOffset),
-                            fReturn + t + fOffset
-                        ];
-                    } else {
-                        ffSegs = [
-                            fReturn + t + fOffset,
-                            fHeight + t + fOffset
-                        ];
-                    }
-                    const ffFlat = computeFlatLength(ffSegs, fAngles, t, radiusVal);
-                    femFascia = {
-                        segs: ffSegs,
-                        bendDirs: fDirs,
-                        bendAngles: fAngles,
-                        flatLen: ffFlat
-                    };
-                }
+                const ffSegs = (fStyle === 'c_section')
+                    ? [fReturn + t + fOffset, fHeight + (2 * t) + (2 * fOffset), fReturn + t + fOffset]
+                    : [fReturn + t + fOffset, fHeight + t + fOffset];
+                const ffFlat = computeFlatLength(ffSegs, fAngles, t, radiusVal);
 
                 fasciaData = {
                     style: fStyle,
@@ -2045,20 +2188,220 @@
                     bendDirs: fDirs,
                     bendAngles: fAngles,
                     flatLen: fFlat,
-                    female: femFascia
+                    female: {
+                        segs: ffSegs,
+                        bendDirs: fDirs,
+                        bendAngles: fAngles,
+                        flatLen: ffFlat
+                    }
                 };
+            }
 
+            // --- Choose between 1-Piece Cross-Section vs 2-Piece Section Split (Upper + Lower) ---
+            const activeSheets = SHEET_STOCK.filter(s => s.enabled !== false && Math.abs(s.t - t) < 0.05);
+            const maxSheetWidthAny = activeSheets.length ? Math.max(...activeSheets.map(s => Math.max(s.len, s.wid))) : CONSTANTS.defaultMaxSheetWidth;
+
+            const onePieceOpt = optimizeWidthPlansForSection(totalWidth, t, [maleFlat], [femaleFlat], fasciaData, manualFemaleChecked);
+            const twoPieceOpt = !isTwoSidedAny
+                ? optimizeWidthPlansForSection(totalWidth, t, [maleUpperFlat, maleLowerFlat], [femUpperFlat, femLowerFlat], fasciaData, manualFemaleChecked)
+                : { bestResult: null, maxMaleCap: 0 };
+
+            let isSplitSection = false;
+            let autoSplitSection = false;
+            let chosenOpt = onePieceOpt;
+
+            if (!isTwoSidedAny) {
+                const onePieceFitsAtRequiredWidth = onePieceOpt.bestResult && (
+                    totalWidth <= onePieceOpt.maxMaleCap ||
+                    totalWidth > maxSheetWidthAny ||
+                    manualFemaleChecked
+                );
+
+                // Specifically check: if totalWidth <= maxSheetWidthAny (e.g. 3000mm), can 1-piece fit on a 1-width sheet without chopping width?
+                const onePieceSingleSheetWidthWorks = onePieceOpt.bestResult && onePieceOpt.bestResult.pieces.length === 1;
+                const onePieceMultiWidthNeeded = totalWidth > maxSheetWidthAny;
+
+                if (manualSplitChecked) {
+                    isSplitSection = true;
+                    chosenOpt = twoPieceOpt;
+                } else if (!onePieceOpt.bestResult && twoPieceOpt.bestResult) {
+                    isSplitSection = true;
+                    autoSplitSection = true;
+                    chosenOpt = twoPieceOpt;
+                } else if (!onePieceMultiWidthNeeded && !manualFemaleChecked && !onePieceSingleSheetWidthWorks && twoPieceOpt.bestResult) {
+                    // e.g. 3-Sided 400mm at Width=3000 in 0.9mm: 1-piece can't fit on 3m x 1m, so split into Upper + Lower at full 3000mm width!
+                    isSplitSection = true;
+                    autoSplitSection = true;
+                    chosenOpt = twoPieceOpt;
+                } else if (onePieceMultiWidthNeeded && onePieceOpt.maxMaleCap < maxSheetWidthAny && twoPieceOpt.bestResult && twoPieceOpt.maxMaleCap >= maxSheetWidthAny) {
+                    // e.g. Width=4500mm on 3-Sided 400mm in 0.9mm: 1-piece capped at 2.5m while 2-piece uses full 3m sheets
+                    isSplitSection = true;
+                    autoSplitSection = true;
+                    chosenOpt = twoPieceOpt;
+                }
+            }
+
+            // Fallback if even chosenOpt has no valid sheet fit
+            let finalNesting, finalPieces, hasFemale, autoFemale, splitReason;
+            if (chosenOpt && chosenOpt.bestResult) {
+                finalPieces = chosenOpt.bestResult.pieces;
+                finalNesting = chosenOpt.bestResult.nesting;
+                hasFemale = finalPieces.some(p => p.type === 'female');
+                autoFemale = !manualFemaleChecked && hasFemale;
+                splitReason = (totalWidth > chosenOpt.maxMaleCap) ? 'exceeds max sheet width' : 'cheaper than single large sheet';
+            } else {
+                const fallbackCap = (chosenOpt && chosenOpt.maxMaleCap > 0) ? chosenOpt.maxMaleCap : CONSTANTS.defaultMaxSheetWidth;
+                if (!manualFemaleChecked && totalWidth <= fallbackCap) {
+                    finalPieces = [{ type: 'male', width: totalWidth, xStart: 0, xEnd: totalWidth, label: 'Male' }];
+                } else if (totalWidth <= 2 * fallbackCap - CONSTANTS.overlap) {
+                    const mw = Math.min(fallbackCap, Math.max(500, totalWidth - CONSTANTS.minFemaleWidth + CONSTANTS.overlap));
+                    const fw = Math.max(CONSTANTS.minFemaleWidth, totalWidth - mw + CONSTANTS.overlap);
+                    finalPieces = [
+                        { type: 'male', width: mw, xStart: 0, xEnd: mw, label: 'Male' },
+                        { type: 'female', width: fw, xStart: mw - CONSTANTS.overlap, xEnd: totalWidth, label: 'Female' }
+                    ];
+                } else {
+                    finalPieces = buildAlternatingChain(totalWidth, 2, Math.max(CONSTANTS.minFemaleWidth, totalWidth + 2 * CONSTANTS.overlap - 2 * fallbackCap));
+                }
+                hasFemale = finalPieces.some(p => p.type === 'female');
+                autoFemale = !manualFemaleChecked && hasFemale;
+                splitReason = 'exceeds max sheet width';
+
+                const fbParts = [];
+                finalPieces.forEach(p => {
+                    const hList = isSplitSection ? (p.type === 'male' ? [maleUpperFlat, maleLowerFlat] : [femUpperFlat, femLowerFlat]) : [p.type === 'male' ? maleFlat : femaleFlat];
+                    hList.forEach((hv, idx) => {
+                        const sfx = hList.length === 2 ? (idx === 0 ? ' Upper' : ' Lower') : '';
+                        fbParts.push({ label: `${p.label}${sfx} Hood`, w: p.width, h: hv });
+                    });
+                });
+                if (fasciaData) {
+                    finalPieces.forEach(p => {
+                        const h = (p.type === 'female' && fasciaData.female) ? fasciaData.female.flatLen : fasciaData.flatLen;
+                        fbParts.push({ label: `${p.label} Fascia`, w: p.width, h });
+                    });
+                }
+                finalNesting = computeOptimalSheetNesting(fbParts, t);
+            }
+
+            const widthPlan = { pieces: finalPieces, hasFemale, autoFemale };
+
+            if (!hasFemale) {
+                femaleSegs = [];
+                upperFemSegs = [];
+                lowerFemSegs = [];
+                if (fasciaData) fasciaData.female = null;
+            }
+
+            // Sync 2-Piece Section Checkbox UI
+            if (isTwoSidedAny) {
+                ui.splitCheck.checked = false;
+                ui.splitCheck.disabled = true;
+                ui.splitAutoBadge.classList.add('hidden');
+            } else if (autoSplitSection) {
+                ui.splitCheck.checked = true;
+                ui.splitCheck.disabled = true;
+                ui.splitAutoBadge.classList.remove('hidden');
+            } else {
+                ui.splitCheck.disabled = false;
+                ui.splitCheck.checked = manualSplitChecked;
+                ui.splitAutoBadge.classList.add('hidden');
+            }
+
+            // Sync Female Checkbox UI
+            if (autoFemale) {
+                ui.femaleCheck.checked = true;
+                ui.femaleCheck.disabled = true;
+                ui.femaleAutoBadge.classList.remove('hidden');
+                ui.femaleAutoBadge.textContent = splitReason === 'cheaper than single large sheet' ? 'Auto (Cost)' : 'Auto';
+                ui.femaleLabelBox.classList.add('opacity-90');
+            } else {
+                ui.femaleCheck.disabled = false;
+                ui.femaleCheck.checked = manualFemaleChecked;
+                ui.femaleAutoBadge.classList.add('hidden');
+                ui.femaleLabelBox.classList.remove('opacity-90');
+            }
+
+            const malePieces = widthPlan.pieces.filter(p => p.type === 'male');
+            const femalePieces = widthPlan.pieces.filter(p => p.type === 'female');
+            const splitSummaryText = widthPlan.pieces.map(p => `${p.label}: ${p.width.toFixed(0)}`).join(' + ');
+            const capLabel = chosenOpt.maxMaleCap > 0 ? `${(chosenOpt.maxMaleCap / 1000).toFixed(2).replace(/\.00$/, '')} m` : '3 m';
+
+            if (widthPlan.pieces.length === 1) {
+                ui.widthSplitHint.textContent = isSplitSection
+                    ? `1 width (${totalWidth.toFixed(0)} mm) — 2-piece Upper/Lower section`
+                    : `1 piece (${totalWidth.toFixed(0)} mm) — fits ${capLabel} max sheet`;
+            } else {
+                const reasonTag = autoFemale ? ` (${splitReason})` : '';
+                ui.widthSplitHint.textContent = `${widthPlan.pieces.length} pieces (${splitSummaryText}) — 250 mm overlap${reasonTag}`;
+            }
+            ui.planPieceBadge.textContent = `${widthPlan.pieces.length} Piece${widthPlan.pieces.length > 1 ? 's' : ''} (${malePieces.length}M${femalePieces.length ? ' + ' + femalePieces.length + 'F' : ''})${isSplitSection ? ' · Split Sec' : ''}`;
+
+            // --- Update Cut List Displays ---
+            if (isSplitSection) {
+                ui.maleOutLabel.textContent = 'Male Upper Flat';
+                ui.maleOut.innerText = maleUpperFlat.toFixed(1) + " mm";
+                ui.maleLowerRow.classList.remove('hidden');
+                ui.maleLowerOut.innerText = maleLowerFlat.toFixed(1) + " mm";
+
+                ui.printMaleContainer.innerHTML = `M-Up: <span id="printMaleOut" class="font-mono font-bold">${maleUpperFlat.toFixed(1)} mm</span>`;
+                ui.printMaleLowerContainer.classList.remove('hidden');
+                ui.printMaleLower.innerText = maleLowerFlat.toFixed(1) + " mm";
+
+                if (hasFemale) {
+                    ui.femaleRow.classList.remove('hidden');
+                    ui.femaleOutLabel.textContent = 'Female Upper Flat';
+                    ui.femaleOut.innerText = femUpperFlat.toFixed(1) + " mm";
+                    ui.femaleLowerRow.classList.remove('hidden');
+                    ui.femaleLowerOut.innerText = femLowerFlat.toFixed(1) + " mm";
+
+                    ui.printFemCont.style.display = 'inline';
+                    ui.printFemCont.innerHTML = `F-Up: <span id="printFemaleOut" class="font-mono font-bold">${femUpperFlat.toFixed(1)} mm</span>`;
+                    ui.printFemaleLowerContainer.classList.remove('hidden');
+                    ui.printFemaleLower.innerText = femLowerFlat.toFixed(1) + " mm";
+                } else {
+                    ui.femaleRow.classList.add('hidden');
+                    ui.femaleLowerRow.classList.add('hidden');
+                    ui.printFemCont.style.display = 'none';
+                    ui.printFemaleLowerContainer.classList.add('hidden');
+                }
+            } else {
+                ui.maleOutLabel.textContent = 'Male Flat';
+                ui.maleOut.innerText = maleFlat.toFixed(1) + " mm";
+                ui.maleLowerRow.classList.add('hidden');
+
+                ui.printMaleContainer.innerHTML = `Male: <span id="printMaleOut" class="font-mono font-bold">${maleFlat.toFixed(1)} mm</span>`;
+                ui.printMaleLowerContainer.classList.add('hidden');
+
+                if (hasFemale) {
+                    ui.femaleRow.classList.remove('hidden');
+                    ui.femaleOutLabel.textContent = 'Female Flat';
+                    ui.femaleOut.innerText = femaleFlat.toFixed(1) + " mm";
+                    ui.femaleLowerRow.classList.add('hidden');
+
+                    ui.printFemCont.style.display = 'inline';
+                    ui.printFemCont.innerHTML = `Fem: <span id="printFemaleOut" class="font-mono font-bold">${femaleFlat.toFixed(1)} mm</span>`;
+                    ui.printFemaleLowerContainer.classList.add('hidden');
+                } else {
+                    ui.femaleRow.classList.add('hidden');
+                    ui.femaleLowerRow.classList.add('hidden');
+                    ui.printFemCont.style.display = 'none';
+                    ui.printFemaleLowerContainer.classList.add('hidden');
+                }
+            }
+
+            if (fasciaData) {
                 ui.fasciaRow.classList.remove('hidden');
-                ui.fasciaResultLabel.textContent = fStyle === 'c_section' ? 'Fascia Flat (C-Sec)' : 'Fascia Flat (Std)';
-                ui.fasciaOut.innerText = fFlat.toFixed(1) + " mm";
+                ui.fasciaResultLabel.textContent = fasciaData.style === 'c_section' ? 'Fascia Flat (C-Sec)' : 'Fascia Flat (Std)';
+                ui.fasciaOut.innerText = fasciaData.flatLen.toFixed(1) + " mm";
                 ui.printFasciaCont.style.display = 'inline';
-                ui.printFascia.innerText = fFlat.toFixed(1) + " mm";
+                ui.printFascia.innerText = fasciaData.flatLen.toFixed(1) + " mm";
 
-                if (femFascia) {
+                if (fasciaData.female) {
                     ui.femaleFasciaRow.classList.remove('hidden');
-                    ui.femaleFasciaOut.innerText = femFascia.flatLen.toFixed(1) + " mm";
+                    ui.femaleFasciaOut.innerText = fasciaData.female.flatLen.toFixed(1) + " mm";
                     ui.printFemaleFasciaCont.style.display = 'inline';
-                    ui.printFemaleFascia.innerText = femFascia.flatLen.toFixed(1) + " mm";
+                    ui.printFemaleFascia.innerText = fasciaData.female.flatLen.toFixed(1) + " mm";
                 } else {
                     ui.femaleFasciaRow.classList.add('hidden');
                     ui.printFemaleFasciaCont.style.display = 'none';
@@ -2070,51 +2413,13 @@
                 ui.printFemaleFasciaCont.style.display = 'none';
             }
 
-            // --- Flat Lengths ---
-            const maleFlat = computeFlatLength(maleSegs, bendAngles, t, radiusVal);
-            ui.maleOut.innerText = maleFlat.toFixed(1) + " mm";
-            ui.printMale.innerText = maleFlat.toFixed(1) + " mm";
-
-            let femaleFlat = 0;
-            if (hasFemale) {
-                ui.femaleRow.classList.remove('hidden');
-                ui.printFemCont.style.display = 'inline';
-
-                femaleFlat = computeFlatLength(femaleSegs, bendAngles, t, radiusVal);
-                ui.femaleOut.innerText = femaleFlat.toFixed(1) + " mm";
-                ui.printFem.innerText = femaleFlat.toFixed(1) + " mm";
-            } else {
-                ui.femaleRow.classList.add('hidden');
-                ui.printFemCont.style.display = 'none';
-            }
-
             if (selectedBend) {
-                if (selectedBend.part === 'female' && !hasFemale) selectedBend = null;
-                if (selectedBend.part === 'fascia' && !fasciaData) selectedBend = null;
-                if (selectedBend.part === 'female_fascia' && (!fasciaData || !fasciaData.female)) selectedBend = null;
+                if (!hasFemale && (selectedBend.part === 'female' || selectedBend.part === 'female_upper' || selectedBend.part === 'female_lower')) selectedBend = null;
+                if (!fasciaData && (selectedBend?.part === 'fascia' || selectedBend?.part === 'female_fascia')) selectedBend = null;
+                if (fasciaData && !fasciaData.female && selectedBend?.part === 'female_fascia') selectedBend = null;
             }
 
-            // --- Sheet Nesting & Cost Calculation ---
-            const nestParts = [];
-            malePieces.forEach(p => {
-                nestParts.push({ label: `${p.label} Hood`, w: p.width, h: maleFlat });
-            });
-            femalePieces.forEach(p => {
-                nestParts.push({ label: `${p.label} Hood`, w: p.width, h: femaleFlat });
-            });
-            if (fasciaData) {
-                malePieces.forEach(p => {
-                    nestParts.push({ label: `${p.label} Fascia`, w: p.width, h: fasciaData.flatLen });
-                });
-                if (fasciaData.female) {
-                    femalePieces.forEach(p => {
-                        nestParts.push({ label: `${p.label} Fascia`, w: p.width, h: fasciaData.female.flatLen });
-                    });
-                }
-            }
-
-            const nesting = computeOptimalSheetNesting(nestParts, t);
-            renderNestingResults(nesting);
+            renderNestingResults(finalNesting);
 
             // --- Print Specs ---
             const styleNames = {
@@ -2123,14 +2428,16 @@
                 '3sided_evo': '3-Sided Evo',
                 '2sided_evo': '2-Sided Evo'
             };
+            const splitSuffix = isSplitSection ? ' [2-Pc]' : '';
             const fasciaSuffix = fasciaData ? ` + ${fasciaData.style === 'c_section' ? 'C-Fascia' : 'Std Fascia'}` : '';
-            ui.printSpecStyle.textContent = `${styleNames[hoodStyle]} (${epTop.toFixed(0)}×${epVert.toFixed(0)})${fasciaSuffix}`;
+            ui.printSpecStyle.textContent = `${styleNames[hoodStyle]} (${epTop.toFixed(0)}×${epVert.toFixed(0)})${splitSuffix}${fasciaSuffix}`;
             ui.printSpecWidth.textContent = `${totalWidth.toFixed(0)} mm (${splitSummaryText})`;
             ui.printSpecMat.textContent = `${t} mm Galv`;
             ui.printSpecRad.textContent = `${radiusVal.toFixed(1)} mm`;
             updateDrawingRef();
 
             // --- Auto-Scale Calculation ---
+            const splitRaise = isSplitSection ? 14 : 0;
             if (autoScaleProfile) {
                 const pW = ctxP.canvas.width;
                 const pH = ctxP.canvas.height;
@@ -2144,9 +2451,9 @@
                 }
 
                 let maxX = hoodRightX;
-                let minY = isTwoSidedAny
+                let minY = (isTwoSidedAny
                     ? -10
-                    : (featureType === 'upstand' ? -maleExt.feature : (hasFemale ? -fOffset : 0));
+                    : (featureType === 'upstand' ? -maleExt.feature : (hasFemale ? -fOffset : 0))) - splitRaise;
                 let maxY = Math.max(botWorldY + lipVal, setbackWorldY);
 
                 if (fasciaData) {
@@ -2182,26 +2489,43 @@
                 const fH = ctxF.canvas.height;
                 const colPx = 22;
 
-                const row1MaxL = Math.max(maleFlat, hasFemale ? femaleFlat : 0, 150);
-                const row2MaxL = fasciaData ? Math.max(fasciaData.flatLen, fasciaData.female ? fasciaData.female.flatLen : 0) : 0;
-                const totalWorldH = row1MaxL + row2MaxL;
-                const fixedPyH = fasciaData ? (45 + 100 + 45) : (45 + 45);
-                const fSY = (fH - fixedPyH) / Math.max(150, totalWorldH);
+                let totalWorldH = 0;
+                let fixedPyH = 45 + 45;
+                let maxRowFixedPxW = 0;
+                let maxStripsInRow = hasFemale ? 2 : 1;
 
-                const mFolds = bendAngles.length;
-                const fixedPxW_R1 = 75 + ((mFolds + 2) * colPx) + (hasFemale ? (75 + ((mFolds + 2) * colPx)) : 0) + 25;
-                const strips_R1 = hasFemale ? 2 : 1;
-                const fSX_R1 = Math.max(120, fW - fixedPxW_R1) / (strips_R1 * barW);
+                if (isSplitSection) {
+                    const r1H = Math.max(maleUpperFlat, hasFemale ? femUpperFlat : 0, 80);
+                    const r2H = Math.max(maleLowerFlat, hasFemale ? femLowerFlat : 0, 120);
+                    const r3H = fasciaData ? Math.max(fasciaData.flatLen, fasciaData.female ? fasciaData.female.flatLen : 0) : 0;
+                    totalWorldH = r1H + r2H + r3H;
+                    fixedPyH = fasciaData ? (45 + 90 + 90 + 45) : (45 + 90 + 45);
 
-                let fSX_R2 = Infinity;
-                if (fasciaData) {
-                    const fFolds = fasciaData.bendAngles.length;
-                    const fixedPxW_R2 = 75 + ((fFolds + 2) * colPx) + (fasciaData.female ? (75 + ((fFolds + 2) * colPx)) : 0) + 25;
-                    const strips_R2 = fasciaData.female ? 2 : 1;
-                    fSX_R2 = Math.max(120, fW - fixedPxW_R2) / (strips_R2 * barW);
+                    const uFolds = upperMaleAngles.length;
+                    const lFolds = lowerMaleAngles.length;
+                    const r1W = 75 + ((uFolds + 2) * colPx) + (hasFemale ? (75 + ((uFolds + 2) * colPx)) : 0) + 25;
+                    const r2W = 75 + ((lFolds + 2) * colPx) + (hasFemale ? (75 + ((lFolds + 2) * colPx)) : 0) + 25;
+                    maxRowFixedPxW = Math.max(r1W, r2W);
+                } else {
+                    const row1MaxL = Math.max(maleFlat, hasFemale ? femaleFlat : 0, 150);
+                    const row2MaxL = fasciaData ? Math.max(fasciaData.flatLen, fasciaData.female ? fasciaData.female.flatLen : 0) : 0;
+                    totalWorldH = row1MaxL + row2MaxL;
+                    fixedPyH = fasciaData ? (45 + 100 + 45) : (45 + 45);
+
+                    const mFolds = bendAngles.length;
+                    maxRowFixedPxW = 75 + ((mFolds + 2) * colPx) + (hasFemale ? (75 + ((mFolds + 2) * colPx)) : 0) + 25;
                 }
 
-                flatState.scale = Math.max(0.15, Math.min(fSX_R1, fSX_R2, fSY));
+                if (fasciaData) {
+                    const fFolds = fasciaData.bendAngles.length;
+                    const rFW = 75 + ((fFolds + 2) * colPx) + (fasciaData.female ? (75 + ((fFolds + 2) * colPx)) : 0) + 25;
+                    maxRowFixedPxW = Math.max(maxRowFixedPxW, rFW);
+                }
+
+                const fSY = (fH - fixedPyH) / Math.max(150, totalWorldH);
+                const fSX = Math.max(120, fW - maxRowFixedPxW) / (maxStripsInRow * barW);
+
+                flatState.scale = Math.max(0.12, Math.min(fSX, fSY));
                 flatState.panX = 75;
                 flatState.panY = 45;
             }
@@ -2210,12 +2534,15 @@
                 maleExt, femExt, featureType, t, hasFemale, hoodStyle, gap,
                 epTop, epVert, maleInt, setbackVal,
                 maleSegs, femaleSegs, maleFlat, femaleFlat, bendDirs, bendAngles, radiusVal,
-                fasciaData, widthPlan, totalWidth
+                upperMaleSegs, upperMaleDirs, upperMaleAngles, maleUpperFlat,
+                lowerMaleSegs, lowerMaleDirs, lowerMaleAngles, maleLowerFlat,
+                upperFemSegs, femUpperFlat, lowerFemSegs, femLowerFlat,
+                isSplitSection, fasciaData, widthPlan, totalWidth
             };
 
-            drawProfile(maleExt, femExt, featureType, t, radiusVal, hasFemale, hoodStyle, gap, epTop, epVert, maleInt, setbackVal, fasciaData);
+            drawProfile(maleExt, femExt, featureType, t, radiusVal, hasFemale, hoodStyle, gap, epTop, epVert, maleInt, setbackVal, fasciaData, isSplitSection);
             drawPlanView(widthPlan, totalWidth, epTop);
-            drawFlat(maleSegs, femaleSegs, maleFlat, femaleFlat, bendDirs, bendAngles, t, radiusVal, hasFemale, fasciaData, widthPlan);
+            drawFlat(lastFrameState);
         }
 
         function renderNestingResults(nesting) {
@@ -2596,7 +2923,7 @@
             };
         }
 
-        function drawProfile(mExt, fExt, fType, t, r, showFemale, hoodStyle, gap, epTop, epVert, mInt, setback, fasciaData) {
+        function drawProfile(mExt, fExt, fType, t, r, showFemale, hoodStyle, gap, epTop, epVert, mInt, setback, fasciaData, isSplitSection) {
             profileDimHitboxes = [];
             profileBadgeHitboxes = [];
 
@@ -2666,7 +2993,8 @@
                 ctxP.fillStyle = "#000"; ctxP.textAlign = "left"; ctxP.fillText("Ceiling", ceilL.x + 20, ceilL.y - 10);
             }
 
-            const wallTopWorld = (!isTwoSidedAny && fType === 'upstand') ? (-mExt.feature - 20) : -35;
+            const splitRaise = isSplitSection ? 14 : 0;
+            const wallTopWorld = ((!isTwoSidedAny && fType === 'upstand') ? (-mExt.feature - 20) : -35) - splitRaise;
             const wallBotWorld = startY + epVert + 85;
             const wallT = toProfileScreen(startX, wallTopWorld);
             const wallB = toProfileScreen(startX, wallBotWorld);
@@ -2677,331 +3005,500 @@
 
             const fOffset = gap + t;
             const bendR = r + t;
+            const strokeW = Math.max(2, t * profileState.scale);
 
-            const trace = (dims, isFemale, color) => {
-                const pts = [];
-                const radii = [];
-                const bends = [];
+            if (isSplitSection) {
+                // --- 2-PIECE SECTION SPLIT DRAWING (Upper raised cleanly above Lower's 25mm lip) ---
+                const traceSplit = (dims, isFemale, upperColor, lowerColor) => {
+                    const upperBends = [];
+                    const lowerBends = [];
+                    const pushB = (arr, pt, sx, sy) => {
+                        const off = getStaggeredOffset(sx, sy, isFemale, 1);
+                        arr.push({ x: pt.x, y: pt.y, ox: off.ox, oy: off.oy });
+                    };
 
-                const pushBend = (pt, sx, sy, distScale) => {
-                    const off = getStaggeredOffset(sx, sy, isFemale, distScale);
-                    bends.push({ x: pt.x, y: pt.y, ox: off.ox, oy: off.oy });
-                };
-
-                let cx = startX; let cy = startY;
-
-                if (isTwoSidedStd) {
-                    let topY = startY + t;
-                    let frontX = startX + epTop + t;
+                    let cx = startX;
+                    let cyLower = startY;
                     if (isFemale) {
-                        frontX += fOffset;
-                        if (fType !== 'none') topY += fOffset;
-                    }
-
-                    const featLen = dims.feature;
-                    if (fType !== 'none') {
-                        pts.push({ x: frontX + featLen, y: topY });
-                        const b1 = { x: frontX, y: topY };
-                        pts.push(b1); radii.push(bendR);
-                        pushBend(b1, -1, -1, 1);
-                    } else {
-                        pts.push({ x: frontX, y: topY });
-                    }
-                    const bVert = { x: frontX, y: topY + dims.vert };
-                    pts.push(bVert); radii.push(bendR);
-                    pushBend(bVert, 1, 1, 1);
-
-                    const bBot = { x: frontX - dims.bot, y: topY + dims.vert };
-                    pts.push(bBot); radii.push(bendR);
-                    pushBend(bBot, 1, 1, 1);
-
-                    pts.push({ x: frontX - dims.bot, y: topY + dims.vert + dims.lip });
-                } else if (isTwoSidedEvo) {
-                    let topY = startY + t;
-                    let frontX = startX + epTop + t;
-                    if (isFemale) {
-                        frontX += fOffset;
-                        if (fType !== 'none') topY += fOffset;
-                    }
-
-                    const featLen = dims.feature;
-                    if (fType !== 'none') {
-                        pts.push({ x: frontX + featLen, y: topY });
-                        const b1 = { x: frontX, y: topY };
-                        pts.push(b1); radii.push(bendR);
-                        pushBend(b1, -1, -1, 1);
-                    } else {
-                        pts.push({ x: frontX, y: topY });
-                    }
-
-                    const pVertEnd = { x: frontX, y: topY + dims.vert };
-                    pts.push(pVertEnd); radii.push(bendR);
-                    pushBend(pVertEnd, 1, 0.38, 1);
-
-                    const cDx = dims.chamfer / Math.SQRT2;
-                    const pChamferEnd = { x: pVertEnd.x - cDx, y: pVertEnd.y + cDx };
-                    pts.push(pChamferEnd); radii.push(bendR);
-                    pushBend(pChamferEnd, 0.45, 1, 1);
-
-                    const pBotEnd = { x: pChamferEnd.x - dims.bot, y: pChamferEnd.y };
-                    pts.push(pBotEnd); radii.push(bendR);
-                    pushBend(pBotEnd, 1, 1, 1);
-
-                    pts.push({ x: pBotEnd.x, y: pBotEnd.y + dims.lip });
-                } else if (isThreeSidedEvo) {
-                    if (isFemale) {
-                        cy = startY - fOffset;
+                        cyLower = startY - fOffset;
                         cx = (fType === 'upstand') ? (startX + fOffset) : startX;
                     } else {
-                        cy = startY;
                         cx = (fType === 'inverted') ? (startX + fOffset) : startX;
                     }
+                    const cyUpper = cyLower - splitRaise;
 
+                    // 1) Upper Section (Wall Upstand + Top Horizontal)
+                    const uPts = [];
+                    const uRadii = [];
                     const featLen = dims.feature;
                     if (fType === 'upstand') {
-                        pts.push({ x: cx, y: cy - featLen });
-                        const b1 = { x: cx, y: cy };
-                        pts.push(b1); radii.push(bendR);
-                        pushBend(b1, 1, -1, 1);
+                        uPts.push({ x: cx, y: cyUpper - featLen });
+                        const b1 = { x: cx, y: cyUpper };
+                        uPts.push(b1); uRadii.push(bendR);
+                        pushB(upperBends, b1, 1, -1);
                     } else if (fType === 'inverted') {
-                        pts.push({ x: cx, y: cy + featLen });
-                        const b1 = { x: cx, y: cy };
-                        pts.push(b1); radii.push(bendR);
-                        pushBend(b1, -1, -1, 1);
+                        uPts.push({ x: cx, y: cyUpper + featLen });
+                        const b1 = { x: cx, y: cyUpper };
+                        uPts.push(b1); uRadii.push(bendR);
+                        pushB(upperBends, b1, -1, -1);
                     } else {
-                        pts.push({ x: cx, y: cy });
+                        uPts.push({ x: cx, y: cyUpper });
+                    }
+                    uPts.push({ x: cx + dims.top, y: cyUpper });
+                    drawRoundedPolyline(ctxP, uPts, uRadii, upperColor, strokeW);
+
+                    // 2) Lower Section (25mm Top-Right Lip + Front/Chamfers + Bottom + Lip)
+                    const lPts = [];
+                    const lRadii = [];
+                    const topLip = CONSTANTS.lowerTopLip;
+
+                    if (isThreeSidedEvo) {
+                        const cDx = dims.chamfer / Math.SQRT2;
+                        const lipExt = topLip + (isFemale ? (t + fOffset) * TAN_22_5 : t * TAN_22_5);
+                        const p1 = { x: cx + dims.top, y: cyLower };
+                        lPts.push({ x: p1.x - lipExt, y: cyLower });
+                        lPts.push(p1); lRadii.push(bendR);
+                        pushB(lowerBends, p1, 0.45, -1);
+
+                        const p2 = { x: p1.x + cDx, y: p1.y + cDx };
+                        lPts.push(p2); lRadii.push(bendR);
+                        pushB(lowerBends, p2, 1, -0.38);
+
+                        const p3 = { x: p2.x, y: p2.y + dims.vert };
+                        lPts.push(p3); lRadii.push(bendR);
+                        pushB(lowerBends, p3, 1, 0.38);
+
+                        const p4 = { x: p3.x - cDx, y: p3.y + cDx };
+                        lPts.push(p4); lRadii.push(bendR);
+                        pushB(lowerBends, p4, 0.45, 1);
+
+                        const p5 = { x: p4.x - dims.bot, y: p4.y };
+                        lPts.push(p5); lRadii.push(bendR);
+                        pushB(lowerBends, p5, 1, 1);
+
+                        lPts.push({ x: p5.x, y: p5.y + dims.lip });
+                    } else {
+                        const frontX = cx + dims.top;
+                        const b1 = { x: frontX, y: cyLower };
+                        lPts.push({ x: frontX - topLip, y: cyLower });
+                        lPts.push(b1); lRadii.push(bendR);
+                        pushB(lowerBends, b1, 1, -1);
+
+                        const b2 = { x: frontX, y: cyLower + dims.vert };
+                        lPts.push(b2); lRadii.push(bendR);
+                        pushB(lowerBends, b2, 1, 1);
+
+                        const b3 = { x: frontX - dims.bot, y: cyLower + dims.vert };
+                        lPts.push(b3); lRadii.push(bendR);
+                        pushB(lowerBends, b3, 1, 1);
+
+                        lPts.push({ x: frontX - dims.bot, y: cyLower + dims.vert + dims.lip });
                     }
 
-                    const cDx = dims.chamfer / Math.SQRT2;
-                    const p1 = { x: cx + dims.top, y: cy };
-                    pts.push(p1); radii.push(bendR);
-                    pushBend(p1, 0.45, -1, 1);
+                    drawRoundedPolyline(ctxP, lPts, lRadii, lowerColor, strokeW);
+                    return { upperBends, lowerBends };
+                };
 
-                    const p2 = { x: p1.x + cDx, y: p1.y + cDx };
-                    pts.push(p2); radii.push(bendR);
-                    pushBend(p2, 1, -0.38, 1);
+                const maleSplit = traceSplit(mExt, false, '#2563eb', '#0891b2');
+                let femSplit = null;
+                if (showFemale) {
+                    femSplit = traceSplit(fExt, true, '#dc2626', '#be123c');
+                }
 
-                    const p3 = { x: p2.x, y: p2.y + dims.vert };
-                    pts.push(p3); radii.push(bendR);
-                    pushBend(p3, 1, 0.38, 1);
+                // Dimensions for 2-Piece Section
+                const intColor = "#1e3a8a";
+                const lowColor = "#0e7490";
+                const topY = startY + t;
+                const lipBottomWorldY = startY + 2 * t + epVert + mExt.lip + (showFemale ? fOffset : 0);
 
-                    const p4 = { x: p3.x - cDx, y: p3.y + cDx };
-                    pts.push(p4); radii.push(bendR);
-                    pushBend(p4, 0.45, 1, 1);
+                if (isThreeSidedEvo) {
+                    const cLeg = mInt.chamferLeg;
+                    const botY = topY + epVert;
+                    const frontX = startX + epTop;
 
-                    const p5 = { x: p4.x - dims.bot, y: p4.y };
-                    pts.push(p5); radii.push(bendR);
-                    pushBend(p5, 1, 1, 1);
-
-                    pts.push({ x: p5.x, y: p5.y + dims.lip });
+                    drawInternalDim(ctxP, { x: startX, y: topY - splitRaise }, { x: startX + mInt.top, y: topY - splitRaise }, `Upper Top: ${mInt.top.toFixed(1)}`, intColor, 22, { key: 'evo_top', value: mInt.top });
+                    drawInternalDim(ctxP, { x: startX + mInt.top - CONSTANTS.lowerTopLip, y: topY }, { x: startX + mInt.top, y: topY }, `${CONSTANTS.lowerTopLip}`, lowColor, 18);
+                    drawInternalDim(ctxP, { x: startX + mInt.top, y: topY }, { x: frontX, y: topY + cLeg }, `Chamfer: ${mInt.chamfer.toFixed(1)}`, lowColor, -35, { key: 'evo_chamfer', value: mInt.chamfer });
+                    drawInternalDim(ctxP, { x: frontX, y: topY + cLeg }, { x: frontX, y: botY - cLeg }, `Face: ${mInt.vert.toFixed(1)}`, lowColor, -25, { key: 'evo_vert', value: mInt.vert });
+                    drawInternalDim(ctxP, { x: frontX, y: botY - cLeg }, { x: startX + mInt.top, y: botY }, `Chamfer: ${mInt.chamfer.toFixed(1)}`, lowColor, -35, { key: 'evo_chamfer', value: mInt.chamfer });
+                    drawInternalDim(ctxP, { x: startX + setback, y: botY }, { x: startX + mInt.top, y: botY }, `Bot: ${mInt.bot.toFixed(1)}`, lowColor, -25, { key: 'evo_bot', value: mInt.bot });
+                    drawInternalDim(ctxP, { x: startX + 35, y: topY }, { x: startX + 35, y: botY }, `Int H: ${epVert.toFixed(0)}`, intColor, 0, { key: 'evo_size', value: epVert });
                 } else {
-                    if (isFemale) {
-                        if (fType === 'inverted') {
-                            cx = startX;
-                            cy = startY - fOffset;
-                        } else {
-                            cy = startY - fOffset;
-                            cx = (fType === 'none') ? startX : (startX + fOffset);
-                        }
-                    } else {
-                        cy = startY;
-                        cx = (fType === 'inverted') ? (startX + fOffset) : startX;
-                    }
-
-                    const featLen = dims.feature;
-                    if (fType === 'upstand') {
-                        pts.push({ x: cx, y: cy - featLen });
-                        const b1 = { x: cx, y: cy };
-                        pts.push(b1); radii.push(bendR);
-                        pushBend(b1, 1, -1, 1);
-                    } else if (fType === 'inverted') {
-                        pts.push({ x: cx, y: cy + featLen });
-                        const b1 = { x: cx, y: cy };
-                        pts.push(b1); radii.push(bendR);
-                        pushBend(b1, -1, -1, 1);
-                    } else {
-                        pts.push({ x: cx, y: cy });
-                    }
-
-                    const bTop = { x: cx + dims.top, y: cy };
-                    pts.push(bTop); radii.push(bendR);
-                    pushBend(bTop, 1, -1, 1);
-
-                    const bVert = { x: cx + dims.top, y: cy + dims.vert };
-                    pts.push(bVert); radii.push(bendR);
-                    pushBend(bVert, 1, 1, 1);
-
-                    const bBot = { x: cx + dims.top - dims.bot, y: cy + dims.vert };
-                    pts.push(bBot); radii.push(bendR);
-                    pushBend(bBot, 1, 1, 1);
-
-                    pts.push({ x: cx + dims.top - dims.bot, y: cy + dims.vert + dims.lip });
+                    const rightX = startX + mExt.top;
+                    const insideFaceX = rightX - t;
+                    drawInternalDim(ctxP, { x: startX, y: topY - splitRaise }, { x: startX + mInt.top, y: topY - splitRaise }, `Upper Top: ${mInt.top.toFixed(1)}`, intColor, 22, { key: 'std_top', value: mInt.top });
+                    drawInternalDim(ctxP, { x: insideFaceX - CONSTANTS.lowerTopLip, y: topY }, { x: insideFaceX, y: topY }, `${CONSTANTS.lowerTopLip}`, lowColor, 18);
+                    drawInternalDim(ctxP, { x: insideFaceX, y: topY }, { x: insideFaceX, y: topY + mInt.vert }, `Int: ${mInt.vert.toFixed(1)}`, lowColor, -25, { key: 'std_vert', value: mInt.vert });
                 }
-
-                const strokeW = Math.max(2, t * profileState.scale);
-                drawRoundedPolyline(ctxP, pts, radii, color, strokeW);
-                return bends;
-            };
-
-            const maleBends = trace(mExt, false, '#2563eb');
-            const intColor = "#1e3a8a";
-            let lipBottomWorldY = startY + epVert + 2 * t + mExt.lip + (showFemale ? fOffset : 0);
-
-            if (isTwoSidedStd) {
-                const frontX = startX + epTop;
-                const topY = startY + t;
-                const botY = topY + mInt.vert;
-                drawInternalDim(ctxP, { x: frontX, y: topY }, { x: frontX, y: botY }, `Face: ${mInt.vert.toFixed(1)}`, intColor, -30, { key: 'std_vert', value: mInt.vert });
-                drawInternalDim(ctxP, { x: frontX - mInt.bot, y: botY }, { x: frontX, y: botY }, `Bot: ${mInt.bot.toFixed(1)}`, intColor, 30, { key: 'std_bot', value: mInt.bot });
-
-                const lipX = frontX + t - mExt.bot;
-                lipBottomWorldY = topY + mExt.vert + mExt.lip;
-                drawBreakoutLeaderDim(ctxP,
-                    { x: lipX, y: topY + mExt.vert },
-                    { x: lipX, y: lipBottomWorldY },
-                    lipX, -14, 12,
-                    `Lip: ${mExt.lip.toFixed(1)}`,
-                    intColor,
-                    { key: 'lip', value: mExt.lip }
-                );
-
-                if (fType !== 'none') {
-                    const featLen = mExt.feature;
-                    drawInternalDim(ctxP,
-                        { x: frontX + t, y: topY },
-                        { x: frontX + t + featLen, y: topY },
-                        `Flange: ${featLen.toFixed(1)}`,
-                        intColor,
-                        -30,
-                        { key: 'feature', value: featLen }
-                    );
-                }
-            } else if (isTwoSidedEvo) {
-                const cLeg = mInt.chamferLeg;
-                const topY = startY + t;
-                const botY = topY + epVert;
-                const frontX = startX + epTop;
-
-                drawInternalDim(ctxP, { x: frontX, y: topY }, { x: frontX, y: topY + mInt.vert }, `Face: ${mInt.vert.toFixed(1)}`, intColor, -25, { key: 'evo_vert', value: mInt.vert });
-                drawInternalDim(ctxP, { x: frontX, y: botY - cLeg }, { x: startX + mInt.top, y: botY }, `Chamfer: ${mInt.chamfer.toFixed(1)}`, intColor, -35, { key: 'evo_chamfer', value: mInt.chamfer });
-                drawInternalDim(ctxP, { x: startX + setback, y: botY }, { x: startX + mInt.top, y: botY }, `Bot: ${mInt.bot.toFixed(1)}`, intColor, -25, { key: 'evo_bot', value: mInt.bot });
-                drawInternalDim(ctxP, { x: startX + 35, y: topY }, { x: startX + 35, y: botY }, `Int H: ${epVert.toFixed(0)}`, intColor, 0, { key: 'evo_size', value: epVert });
-
-                const lipX = startX + setback;
-                lipBottomWorldY = botY + t + mExt.lip;
-                drawBreakoutLeaderDim(ctxP,
-                    { x: lipX, y: botY + t },
-                    { x: lipX, y: lipBottomWorldY },
-                    lipX, -14, 12,
-                    `Lip: ${mExt.lip.toFixed(0)}`,
-                    intColor,
-                    { key: 'lip', value: mExt.lip }
-                );
-
-                if (fType !== 'none') {
-                    const featLen = mExt.feature;
-                    drawInternalDim(ctxP,
-                        { x: frontX + t, y: topY },
-                        { x: frontX + t + featLen, y: topY },
-                        `Flange: ${featLen.toFixed(0)}`,
-                        intColor,
-                        -30,
-                        { key: 'feature', value: featLen }
-                    );
-                }
-            } else if (isThreeSidedEvo) {
-                const cLeg = mInt.chamferLeg;
-                const topY = startY + t;
-                const botY = topY + epVert;
-                const frontX = startX + epTop;
-
-                drawInternalDim(ctxP, { x: startX, y: topY }, { x: startX + mInt.top, y: topY }, `Top: ${mInt.top.toFixed(1)}`, intColor, 25, { key: 'evo_top', value: mInt.top });
-                drawInternalDim(ctxP, { x: startX + mInt.top, y: topY }, { x: frontX, y: topY + cLeg }, `Chamfer: ${mInt.chamfer.toFixed(1)}`, intColor, -35, { key: 'evo_chamfer', value: mInt.chamfer });
-                drawInternalDim(ctxP, { x: frontX, y: topY + cLeg }, { x: frontX, y: botY - cLeg }, `Face: ${mInt.vert.toFixed(1)}`, intColor, -25, { key: 'evo_vert', value: mInt.vert });
-                drawInternalDim(ctxP, { x: frontX, y: botY - cLeg }, { x: startX + mInt.top, y: botY }, `Chamfer: ${mInt.chamfer.toFixed(1)}`, intColor, -35, { key: 'evo_chamfer', value: mInt.chamfer });
-                drawInternalDim(ctxP, { x: startX + setback, y: botY }, { x: startX + mInt.top, y: botY }, `Bot: ${mInt.bot.toFixed(1)}`, intColor, -25, { key: 'evo_bot', value: mInt.bot });
-                drawInternalDim(ctxP, { x: startX + 35, y: topY }, { x: startX + 35, y: botY }, `Int H: ${epVert.toFixed(0)}`, intColor, 0, { key: 'evo_size', value: epVert });
 
                 const lipX = (fType === 'inverted') ? (startX + fOffset + setback) : (startX + setback);
-                lipBottomWorldY = botY + t + mExt.lip;
                 drawBreakoutLeaderDim(ctxP,
-                    { x: lipX, y: botY + t },
-                    { x: lipX, y: lipBottomWorldY },
+                    { x: lipX, y: startY + 2 * t + epVert },
+                    { x: lipX, y: startY + 2 * t + epVert + mExt.lip },
                     lipX, -14, 12,
-                    `Lip: ${mExt.lip.toFixed(0)}`,
-                    intColor,
+                    `Lip: ${mExt.lip.toFixed(1)}`,
+                    lowColor,
                     { key: 'lip', value: mExt.lip }
                 );
 
                 if (fType === 'upstand') {
                     drawBreakoutLeaderDim(ctxP,
-                        { x: startX, y: startY },
-                        { x: startX, y: startY - mExt.feature },
+                        { x: startX, y: startY - splitRaise },
+                        { x: startX, y: startY - splitRaise - mExt.feature },
                         startX, -14, -12,
-                        `Upstand: ${mExt.feature.toFixed(0)}`,
+                        `Upstand: ${mExt.feature.toFixed(1)}`,
                         intColor,
                         { key: 'feature', value: mExt.feature }
                     );
                 } else if (fType === 'inverted') {
                     const invCx = startX + fOffset;
                     drawBreakoutLeaderDim(ctxP,
-                        { x: invCx, y: startY },
-                        { x: invCx, y: startY + mExt.feature },
+                        { x: invCx, y: startY - splitRaise },
+                        { x: invCx, y: startY - splitRaise + mExt.feature },
                         startX, -14, 12,
-                        `Upstand: ${mExt.feature.toFixed(0)}`,
+                        `Upstand: ${mExt.feature.toFixed(1)}`,
                         intColor,
                         { key: 'feature', value: mExt.feature }
                     );
                 }
+
+                const setbackY = Math.max(startY + epVert + 65, lipBottomWorldY + 24);
+                drawInternalDim(ctxP, { x: startX, y: setbackY }, { x: startX + setback, y: setbackY }, `Setback: ${setback.toFixed(0)}`, "#0f766e", 0, { key: 'setback', value: setback });
+
+                if (femSplit) {
+                    femSplit.upperBends.forEach((pt, i) => drawBadge(ctxP, pt.x, pt.y, i + 1, '#dc2626', pt.ox, pt.oy, 'female_upper'));
+                    femSplit.lowerBends.forEach((pt, i) => drawBadge(ctxP, pt.x, pt.y, i + 1, '#be123c', pt.ox, pt.oy, 'female_lower'));
+                }
+                maleSplit.upperBends.forEach((pt, i) => drawBadge(ctxP, pt.x, pt.y, i + 1, '#2563eb', pt.ox, pt.oy, 'male_upper'));
+                maleSplit.lowerBends.forEach((pt, i) => drawBadge(ctxP, pt.x, pt.y, i + 1, '#0891b2', pt.ox, pt.oy, 'male_lower'));
             } else {
-                drawInternalDim(ctxP, { x: startX, y: startY + t }, { x: startX + mInt.top, y: startY + t }, `Int: ${mInt.top.toFixed(1)}`, intColor, 25, { key: 'std_top', value: mInt.top });
-                const rightX = startX + mExt.top;
-                const insideFaceX = rightX - t;
-                drawInternalDim(ctxP, { x: insideFaceX, y: startY + t }, { x: insideFaceX, y: startY + t + mInt.vert }, `Int: ${mInt.vert.toFixed(1)}`, intColor, -25, { key: 'std_vert', value: mInt.vert });
+                // --- 1-PIECE SECTION DRAWING ---
+                const trace = (dims, isFemale, color) => {
+                    const pts = [];
+                    const radii = [];
+                    const bends = [];
 
-                const lipX = (fType === 'inverted') ? (startX + fOffset + setback) : (startX + setback);
-                lipBottomWorldY = startY + 2 * t + mInt.vert + mExt.lip;
-                drawBreakoutLeaderDim(ctxP,
-                    { x: lipX, y: startY + 2 * t + mInt.vert },
-                    { x: lipX, y: lipBottomWorldY },
-                    lipX, -14, 12,
-                    `Lip: ${mExt.lip.toFixed(1)}`,
-                    intColor,
-                    { key: 'lip', value: mExt.lip }
-                );
+                    const pushBend = (pt, sx, sy, distScale) => {
+                        const off = getStaggeredOffset(sx, sy, isFemale, distScale);
+                        bends.push({ x: pt.x, y: pt.y, ox: off.ox, oy: off.oy });
+                    };
 
-                if (fType === 'upstand') {
+                    let cx = startX; let cy = startY;
+
+                    if (isTwoSidedStd) {
+                        let topY = startY + t;
+                        let frontX = startX + epTop + t;
+                        if (isFemale) {
+                            frontX += fOffset;
+                            if (fType !== 'none') topY += fOffset;
+                        }
+
+                        const featLen = dims.feature;
+                        if (fType !== 'none') {
+                            pts.push({ x: frontX + featLen, y: topY });
+                            const b1 = { x: frontX, y: topY };
+                            pts.push(b1); radii.push(bendR);
+                            pushBend(b1, -1, -1, 1);
+                        } else {
+                            pts.push({ x: frontX, y: topY });
+                        }
+                        const bVert = { x: frontX, y: topY + dims.vert };
+                        pts.push(bVert); radii.push(bendR);
+                        pushBend(bVert, 1, 1, 1);
+
+                        const bBot = { x: frontX - dims.bot, y: topY + dims.vert };
+                        pts.push(bBot); radii.push(bendR);
+                        pushBend(bBot, 1, 1, 1);
+
+                        pts.push({ x: frontX - dims.bot, y: topY + dims.vert + dims.lip });
+                    } else if (isTwoSidedEvo) {
+                        let topY = startY + t;
+                        let frontX = startX + epTop + t;
+                        if (isFemale) {
+                            frontX += fOffset;
+                            if (fType !== 'none') topY += fOffset;
+                        }
+
+                        const featLen = dims.feature;
+                        if (fType !== 'none') {
+                            pts.push({ x: frontX + featLen, y: topY });
+                            const b1 = { x: frontX, y: topY };
+                            pts.push(b1); radii.push(bendR);
+                            pushBend(b1, -1, -1, 1);
+                        } else {
+                            pts.push({ x: frontX, y: topY });
+                        }
+
+                        const pVertEnd = { x: frontX, y: topY + dims.vert };
+                        pts.push(pVertEnd); radii.push(bendR);
+                        pushBend(pVertEnd, 1, 0.38, 1);
+
+                        const cDx = dims.chamfer / Math.SQRT2;
+                        const pChamferEnd = { x: pVertEnd.x - cDx, y: pVertEnd.y + cDx };
+                        pts.push(pChamferEnd); radii.push(bendR);
+                        pushBend(pChamferEnd, 0.45, 1, 1);
+
+                        const pBotEnd = { x: pChamferEnd.x - dims.bot, y: pChamferEnd.y };
+                        pts.push(pBotEnd); radii.push(bendR);
+                        pushBend(pBotEnd, 1, 1, 1);
+
+                        pts.push({ x: pBotEnd.x, y: pBotEnd.y + dims.lip });
+                    } else if (isThreeSidedEvo) {
+                        if (isFemale) {
+                            cy = startY - fOffset;
+                            cx = (fType === 'upstand') ? (startX + fOffset) : startX;
+                        } else {
+                            cy = startY;
+                            cx = (fType === 'inverted') ? (startX + fOffset) : startX;
+                        }
+
+                        const featLen = dims.feature;
+                        if (fType === 'upstand') {
+                            pts.push({ x: cx, y: cy - featLen });
+                            const b1 = { x: cx, y: cy };
+                            pts.push(b1); radii.push(bendR);
+                            pushBend(b1, 1, -1, 1);
+                        } else if (fType === 'inverted') {
+                            pts.push({ x: cx, y: cy + featLen });
+                            const b1 = { x: cx, y: cy };
+                            pts.push(b1); radii.push(bendR);
+                            pushBend(b1, -1, -1, 1);
+                        } else {
+                            pts.push({ x: cx, y: cy });
+                        }
+
+                        const cDx = dims.chamfer / Math.SQRT2;
+                        const p1 = { x: cx + dims.top, y: cy };
+                        pts.push(p1); radii.push(bendR);
+                        pushBend(p1, 0.45, -1, 1);
+
+                        const p2 = { x: p1.x + cDx, y: p1.y + cDx };
+                        pts.push(p2); radii.push(bendR);
+                        pushBend(p2, 1, -0.38, 1);
+
+                        const p3 = { x: p2.x, y: p2.y + dims.vert };
+                        pts.push(p3); radii.push(bendR);
+                        pushBend(p3, 1, 0.38, 1);
+
+                        const p4 = { x: p3.x - cDx, y: p3.y + cDx };
+                        pts.push(p4); radii.push(bendR);
+                        pushBend(p4, 0.45, 1, 1);
+
+                        const p5 = { x: p4.x - dims.bot, y: p4.y };
+                        pts.push(p5); radii.push(bendR);
+                        pushBend(p5, 1, 1, 1);
+
+                        pts.push({ x: p5.x, y: p5.y + dims.lip });
+                    } else {
+                        if (isFemale) {
+                            if (fType === 'inverted') {
+                                cx = startX;
+                                cy = startY - fOffset;
+                            } else {
+                                cy = startY - fOffset;
+                                cx = (fType === 'none') ? startX : (startX + fOffset);
+                            }
+                        } else {
+                            cy = startY;
+                            cx = (fType === 'inverted') ? (startX + fOffset) : startX;
+                        }
+
+                        const featLen = dims.feature;
+                        if (fType === 'upstand') {
+                            pts.push({ x: cx, y: cy - featLen });
+                            const b1 = { x: cx, y: cy };
+                            pts.push(b1); radii.push(bendR);
+                            pushBend(b1, 1, -1, 1);
+                        } else if (fType === 'inverted') {
+                            pts.push({ x: cx, y: cy + featLen });
+                            const b1 = { x: cx, y: cy };
+                            pts.push(b1); radii.push(bendR);
+                            pushBend(b1, -1, -1, 1);
+                        } else {
+                            pts.push({ x: cx, y: cy });
+                        }
+
+                        const bTop = { x: cx + dims.top, y: cy };
+                        pts.push(bTop); radii.push(bendR);
+                        pushBend(bTop, 1, -1, 1);
+
+                        const bVert = { x: cx + dims.top, y: cy + dims.vert };
+                        pts.push(bVert); radii.push(bendR);
+                        pushBend(bVert, 1, 1, 1);
+
+                        const bBot = { x: cx + dims.top - dims.bot, y: cy + dims.vert };
+                        pts.push(bBot); radii.push(bendR);
+                        pushBend(bBot, 1, 1, 1);
+
+                        pts.push({ x: cx + dims.top - dims.bot, y: cy + dims.vert + dims.lip });
+                    }
+
+                    drawRoundedPolyline(ctxP, pts, radii, color, strokeW);
+                    return bends;
+                };
+
+                const maleBends = trace(mExt, false, '#2563eb');
+                const intColor = "#1e3a8a";
+                let lipBottomWorldY = startY + epVert + 2 * t + mExt.lip + (showFemale ? fOffset : 0);
+
+                if (isTwoSidedStd) {
+                    const frontX = startX + epTop;
+                    const topY = startY + t;
+                    const botY = topY + mInt.vert;
+                    drawInternalDim(ctxP, { x: frontX, y: topY }, { x: frontX, y: botY }, `Face: ${mInt.vert.toFixed(1)}`, intColor, -30, { key: 'std_vert', value: mInt.vert });
+                    drawInternalDim(ctxP, { x: frontX - mInt.bot, y: botY }, { x: frontX, y: botY }, `Bot: ${mInt.bot.toFixed(1)}`, intColor, 30, { key: 'std_bot', value: mInt.bot });
+
+                    const lipX = frontX + t - mExt.bot;
+                    lipBottomWorldY = topY + mExt.vert + mExt.lip;
                     drawBreakoutLeaderDim(ctxP,
-                        { x: startX, y: startY },
-                        { x: startX, y: startY - mExt.feature },
-                        startX, -14, -12,
-                        `Upstand: ${mExt.feature.toFixed(1)}`,
+                        { x: lipX, y: topY + mExt.vert },
+                        { x: lipX, y: lipBottomWorldY },
+                        lipX, -14, 12,
+                        `Lip: ${mExt.lip.toFixed(1)}`,
                         intColor,
-                        { key: 'feature', value: mExt.feature }
+                        { key: 'lip', value: mExt.lip }
                     );
-                } else if (fType === 'inverted') {
-                    const invCx = startX + fOffset;
+
+                    if (fType !== 'none') {
+                        const featLen = mExt.feature;
+                        drawInternalDim(ctxP,
+                            { x: frontX + t, y: topY },
+                            { x: frontX + t + featLen, y: topY },
+                            `Flange: ${featLen.toFixed(1)}`,
+                            intColor,
+                            -30,
+                            { key: 'feature', value: featLen }
+                        );
+                    }
+                } else if (isTwoSidedEvo) {
+                    const cLeg = mInt.chamferLeg;
+                    const topY = startY + t;
+                    const botY = topY + epVert;
+                    const frontX = startX + epTop;
+
+                    drawInternalDim(ctxP, { x: frontX, y: topY }, { x: frontX, y: topY + mInt.vert }, `Face: ${mInt.vert.toFixed(1)}`, intColor, -25, { key: 'evo_vert', value: mInt.vert });
+                    drawInternalDim(ctxP, { x: frontX, y: botY - cLeg }, { x: startX + mInt.top, y: botY }, `Chamfer: ${mInt.chamfer.toFixed(1)}`, intColor, -35, { key: 'evo_chamfer', value: mInt.chamfer });
+                    drawInternalDim(ctxP, { x: startX + setback, y: botY }, { x: startX + mInt.top, y: botY }, `Bot: ${mInt.bot.toFixed(1)}`, intColor, -25, { key: 'evo_bot', value: mInt.bot });
+                    drawInternalDim(ctxP, { x: startX + 35, y: topY }, { x: startX + 35, y: botY }, `Int H: ${epVert.toFixed(0)}`, intColor, 0, { key: 'evo_size', value: epVert });
+
+                    const lipX = startX + setback;
+                    lipBottomWorldY = botY + t + mExt.lip;
                     drawBreakoutLeaderDim(ctxP,
-                        { x: invCx, y: startY },
-                        { x: invCx, y: startY + mExt.feature },
-                        startX, -14, 12,
-                        `Upstand: ${mExt.feature.toFixed(1)}`,
+                        { x: lipX, y: botY + t },
+                        { x: lipX, y: lipBottomWorldY },
+                        lipX, -14, 12,
+                        `Lip: ${mExt.lip.toFixed(0)}`,
                         intColor,
-                        { key: 'feature', value: mExt.feature }
+                        { key: 'lip', value: mExt.lip }
                     );
+
+                    if (fType !== 'none') {
+                        const featLen = mExt.feature;
+                        drawInternalDim(ctxP,
+                            { x: frontX + t, y: topY },
+                            { x: frontX + t + featLen, y: topY },
+                            `Flange: ${featLen.toFixed(0)}`,
+                            intColor,
+                            -30,
+                            { key: 'feature', value: featLen }
+                        );
+                    }
+                } else if (isThreeSidedEvo) {
+                    const cLeg = mInt.chamferLeg;
+                    const topY = startY + t;
+                    const botY = topY + epVert;
+                    const frontX = startX + epTop;
+
+                    drawInternalDim(ctxP, { x: startX, y: topY }, { x: startX + mInt.top, y: topY }, `Top: ${mInt.top.toFixed(1)}`, intColor, 25, { key: 'evo_top', value: mInt.top });
+                    drawInternalDim(ctxP, { x: startX + mInt.top, y: topY }, { x: frontX, y: topY + cLeg }, `Chamfer: ${mInt.chamfer.toFixed(1)}`, intColor, -35, { key: 'evo_chamfer', value: mInt.chamfer });
+                    drawInternalDim(ctxP, { x: frontX, y: topY + cLeg }, { x: frontX, y: botY - cLeg }, `Face: ${mInt.vert.toFixed(1)}`, intColor, -25, { key: 'evo_vert', value: mInt.vert });
+					
+                    drawInternalDim(ctxP, { x: frontX, y: botY - cLeg }, { x: startX + mInt.top, y: botY }, `Chamfer: ${mInt.chamfer.toFixed(1)}`, intColor, -35, { key: 'evo_chamfer', value: mInt.chamfer });
+                    drawInternalDim(ctxP, { x: startX + setback, y: botY }, { x: startX + mInt.top, y: botY }, `Bot: ${mInt.bot.toFixed(1)}`, intColor, -25, { key: 'evo_bot', value: mInt.bot });
+                    drawInternalDim(ctxP, { x: startX + 35, y: topY }, { x: startX + 35, y: botY }, `Int H: ${epVert.toFixed(0)}`, intColor, 0, { key: 'evo_size', value: epVert });
+
+                    const lipX = (fType === 'inverted') ? (startX + fOffset + setback) : (startX + setback);
+                    lipBottomWorldY = botY + t + mExt.lip;
+                    drawBreakoutLeaderDim(ctxP,
+                        { x: lipX, y: botY + t },
+                        { x: lipX, y: lipBottomWorldY },
+                        lipX, -14, 12,
+                        `Lip: ${mExt.lip.toFixed(0)}`,
+                        intColor,
+                        { key: 'lip', value: mExt.lip }
+                    );
+
+                    if (fType === 'upstand') {
+                        drawBreakoutLeaderDim(ctxP,
+                            { x: startX, y: startY },
+                            { x: startX, y: startY - mExt.feature },
+                            startX, -14, -12,
+                            `Upstand: ${mExt.feature.toFixed(0)}`,
+                            intColor,
+                            { key: 'feature', value: mExt.feature }
+                        );
+                    } else if (fType === 'inverted') {
+                        const invCx = startX + fOffset;
+                        drawBreakoutLeaderDim(ctxP,
+                            { x: invCx, y: startY },
+                            { x: invCx, y: startY + mExt.feature },
+                            startX, -14, 12,
+                            `Upstand: ${mExt.feature.toFixed(0)}`,
+                            intColor,
+                            { key: 'feature', value: mExt.feature }
+                        );
+                    }
+                } else {
+                    drawInternalDim(ctxP, { x: startX, y: startY + t }, { x: startX + mInt.top, y: startY + t }, `Int: ${mInt.top.toFixed(1)}`, intColor, 25, { key: 'std_top', value: mInt.top });
+                    const rightX = startX + mExt.top;
+                    const insideFaceX = rightX - t;
+                    drawInternalDim(ctxP, { x: insideFaceX, y: startY + t }, { x: insideFaceX, y: startY + t + mInt.vert }, `Int: ${mInt.vert.toFixed(1)}`, intColor, -25, { key: 'std_vert', value: mInt.vert });
+
+                    const lipX = (fType === 'inverted') ? (startX + fOffset + setback) : (startX + setback);
+                    lipBottomWorldY = startY + 2 * t + mInt.vert + mExt.lip;
+					
+                    drawBreakoutLeaderDim(ctxP,
+                        { x: lipX, y: startY + 2 * t + mInt.vert },
+                        { x: lipX, y: lipBottomWorldY },
+                        lipX, -14, 12,
+                        `Lip: ${mExt.lip.toFixed(1)}`,
+                        intColor,
+                        { key: 'lip', value: mExt.lip }
+                    );
+
+                    if (fType === 'upstand') {
+                        drawBreakoutLeaderDim(ctxP,
+                            { x: startX, y: startY },
+                            { x: startX, y: startY - mExt.feature },
+                            startX, -14, -12,
+                            `Upstand: ${mExt.feature.toFixed(1)}`,
+                            intColor,
+                            { key: 'feature', value: mExt.feature }
+                        );
+                    } else if (fType === 'inverted') {
+                        const invCx = startX + fOffset;
+                        drawBreakoutLeaderDim(ctxP,
+                            { x: invCx, y: startY },
+                            { x: invCx, y: startY + mExt.feature },
+                            startX, -14, 12,
+                            `Upstand: ${mExt.feature.toFixed(1)}`,
+                            intColor,
+                            { key: 'feature', value: mExt.feature }
+                        );
+                    }
                 }
-            }
 
-            const setbackY = Math.max(startY + epVert + 65, lipBottomWorldY + 24);
-            const wallPt = { x: startX, y: setbackY };
-            const lipPt = { x: startX + setback, y: setbackY };
-            drawInternalDim(ctxP, wallPt, lipPt, `Setback: ${setback.toFixed(0)}`, "#0f766e", 0, { key: 'setback', value: setback });
+                const setbackY = Math.max(startY + epVert + 65, lipBottomWorldY + 24);
+                const wallPt = { x: startX, y: setbackY };
+                const lipPt = { x: startX + setback, y: setbackY };
+                drawInternalDim(ctxP, wallPt, lipPt, `Setback: ${setback.toFixed(0)}`, "#0f766e", 0, { key: 'setback', value: setback });
 
-            if (showFemale) {
-                const femaleBends = trace(fExt, true, '#dc2626');
-                femaleBends.forEach((pt, i) => drawBadge(ctxP, pt.x, pt.y, i + 1, '#dc2626', pt.ox, pt.oy, 'female'));
+                if (showFemale) {
+                    const femaleBends = trace(fExt, true, '#dc2626');
+                    femaleBends.forEach((pt, i) => drawBadge(ctxP, pt.x, pt.y, i + 1, '#dc2626', pt.ox, pt.oy, 'female'));
+                }
+                maleBends.forEach((pt, i) => drawBadge(ctxP, pt.x, pt.y, i + 1, '#2563eb', pt.ox, pt.oy, 'male'));
             }
-            maleBends.forEach((pt, i) => drawBadge(ctxP, pt.x, pt.y, i + 1, '#2563eb', pt.ox, pt.oy, 'male'));
 
             // --- Draw Fascia Profile (Right of Hood) ---
             if (fasciaData) {
@@ -3016,7 +3513,6 @@
                 const fyTop = startY + t;
                 const fasciaColor = '#ea580c';
                 const fasciaDimColor = '#c2410c';
-                const strokeW = Math.max(2, t * profileState.scale);
 
                 const fPts = [{ x: fx + fR + t, y: fyTop }, { x: fx, y: fyTop }];
                 const fRadii = [bendR];
@@ -3100,7 +3596,7 @@
             }
         }
 
-        // --- FLAT PATTERN DRAWING (2-Row Layout + Width Dimensions) ---
+        // --- FLAT PATTERN DRAWING (Multi-Row Layout + Width Dimensions) ---
         function formatWidthLabel(piecesList) {
             if (!piecesList || piecesList.length === 0) return '';
             if (piecesList.length === 1) return `Width: ${piecesList[0].width.toFixed(0)} mm`;
@@ -3109,9 +3605,16 @@
             return `Widths: ${piecesList.map(p => p.width.toFixed(0)).join(' & ')} mm`;
         }
 
-        function drawFlat(mSegs, fSegs, mFlat, fFlat, bendDirs, bendAngles, t, r, showFemale, fasciaData, widthPlan) {
+        function drawFlat(s) {
             const w = ctxF.canvas.width; const h = ctxF.canvas.height;
             ctxF.clearRect(0, 0, w, h);
+
+            const t = s.t;
+            const r = s.radiusVal;
+            const showFemale = s.hasFemale;
+            const isSplitSection = s.isSplitSection;
+            const fasciaData = s.fasciaData;
+            const widthPlan = s.widthPlan;
 
             const barW = 360;
             const colPx = 22;
@@ -3265,27 +3768,55 @@
 
             const maleWidthLabel = formatWidthLabel(malePieces);
             const femWidthLabel = formatWidthLabel(femalePieces);
+            let nextRowY = 0;
 
-            let row1X = 0;
-            renderVerticalStrip(mSegs, mFlat, bendDirs, bendAngles, '#2563eb', row1X, 0, "MALE Hood", 'male', maleWidthLabel);
-            row1X += barW + (((mSegs.length + 1) * colPx + 75) / flatState.scale);
+            if (isSplitSection) {
+                // Row 1: Upper Hood (Male & Female)
+                let row1X = 0;
+                renderVerticalStrip(s.upperMaleSegs, s.maleUpperFlat, s.upperMaleDirs, s.upperMaleAngles, '#2563eb', row1X, 0, "MALE Upper Hood", 'male_upper', maleWidthLabel);
+                row1X += barW + (((s.upperMaleSegs.length + 1) * colPx + 75) / flatState.scale);
 
-            if (showFemale) {
-                renderVerticalStrip(fSegs, fFlat, bendDirs, bendAngles, '#dc2626', row1X, 0, "FEMALE Hood", 'female', femWidthLabel);
+                if (showFemale) {
+                    renderVerticalStrip(s.upperFemSegs, s.femUpperFlat, s.upperMaleDirs, s.upperMaleAngles, '#dc2626', row1X, 0, "FEMALE Upper Hood", 'female_upper', femWidthLabel);
+                }
+
+                // Row 2: Lower Hood (Male & Female, with 25mm lip)
+                const row1Max = Math.max(s.maleUpperFlat, showFemale ? s.femUpperFlat : 0);
+                const row2Y = row1Max + (90 / flatState.scale);
+                let row2X = 0;
+                renderVerticalStrip(s.lowerMaleSegs, s.maleLowerFlat, s.lowerMaleDirs, s.lowerMaleAngles, '#0891b2', row2X, row2Y, "MALE Lower Hood (25mm Lip)", 'male_lower', maleWidthLabel);
+                row2X += barW + (((s.lowerMaleSegs.length + 1) * colPx + 75) / flatState.scale);
+
+                if (showFemale) {
+                    renderVerticalStrip(s.lowerFemSegs, s.femLowerFlat, s.lowerMaleDirs, s.lowerMaleAngles, '#be123c', row2X, row2Y, "FEMALE Lower Hood (25mm Lip)", 'female_lower', femWidthLabel);
+                }
+
+                const row2Max = Math.max(s.maleLowerFlat, showFemale ? s.femLowerFlat : 0);
+                nextRowY = row2Y + row2Max + (90 / flatState.scale);
+            } else {
+                // Row 1: Standard 1-Piece Hood (Male & Female)
+                let row1X = 0;
+                renderVerticalStrip(s.maleSegs, s.maleFlat, s.bendDirs, s.bendAngles, '#2563eb', row1X, 0, "MALE Hood", 'male', maleWidthLabel);
+                row1X += barW + (((s.maleSegs.length + 1) * colPx + 75) / flatState.scale);
+
+                if (showFemale) {
+                    renderVerticalStrip(s.femaleSegs, s.femaleFlat, s.bendDirs, s.bendAngles, '#dc2626', row1X, 0, "FEMALE Hood", 'female', femWidthLabel);
+                }
+
+                const row1Max = Math.max(s.maleFlat, showFemale ? s.femaleFlat : 0);
+                nextRowY = row1Max + (100 / flatState.scale);
             }
 
+            // Bottom Row: Fascia (Male & Female)
             if (fasciaData) {
-                const row1MaxL = Math.max(mFlat, showFemale ? fFlat : 0);
-                const row2Y = row1MaxL + (100 / flatState.scale);
-                let row2X = 0;
-
+                let rowFX = 0;
                 const fLabel = fasciaData.style === 'c_section' ? "MALE Fascia (C-Sec)" : "MALE Fascia (Std)";
-                renderVerticalStrip(fasciaData.segs, fasciaData.flatLen, fasciaData.bendDirs, fasciaData.bendAngles, '#ea580c', row2X, row2Y, fLabel, 'fascia', maleWidthLabel);
-                row2X += barW + (((fasciaData.segs.length + 1) * colPx + 75) / flatState.scale);
+                renderVerticalStrip(fasciaData.segs, fasciaData.flatLen, fasciaData.bendDirs, fasciaData.bendAngles, '#ea580c', rowFX, nextRowY, fLabel, 'fascia', maleWidthLabel);
+                rowFX += barW + (((fasciaData.segs.length + 1) * colPx + 75) / flatState.scale);
 
                 if (fasciaData.female) {
                     const ffLabel = fasciaData.style === 'c_section' ? "FEMALE Fascia (C-Sec)" : "FEMALE Fascia (Std)";
-                    renderVerticalStrip(fasciaData.female.segs, fasciaData.female.flatLen, fasciaData.female.bendDirs, fasciaData.female.bendAngles, '#9333ea', row2X, row2Y, ffLabel, 'female_fascia', femWidthLabel);
+                    renderVerticalStrip(fasciaData.female.segs, fasciaData.female.flatLen, fasciaData.female.bendDirs, fasciaData.female.bendAngles, '#9333ea', rowFX, nextRowY, ffLabel, 'female_fascia', femWidthLabel);
                 }
             }
         }
