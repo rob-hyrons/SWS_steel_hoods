@@ -16,7 +16,7 @@
                 <p class="text-slate-500">Square Profile, 2-Sided &amp; 3-Sided Evo, 2-Piece Split, Fascia, Sheet Nesting &amp; Cutting Pattern</p>
             </div>
             <div class="text-right text-xs text-slate-400 no-print">
-                <p>v10.0 | Modular + Cutting Pattern</p>
+                <p>v10.1 | Modular + Dedicated 2-Page Print</p>
             </div>
             <div class="hidden print-only-flex w-full justify-between items-center text-xs">
                 <div>
@@ -232,7 +232,7 @@
                             <div class="bg-slate-50 px-4 py-2 border-b border-slate-100 flex justify-between items-center no-print">
                                 <div>
                                     <h3 class="font-bold text-slate-700">Section Profile</h3>
-                                    <p class="text-[10px] text-slate-400">Click dims to edit &bull; Click bend # to highlight fold &bull; Wheel zoom &bull; Middle-click pan</p>
+                                    <p class="text-[10px] text-slate-400">Click dims to edit (min 15 mm) &bull; Click bend # to highlight fold &bull; Wheel zoom &bull; Middle-click pan</p>
                                 </div>
                                 <div class="flex gap-1.5">
                                     <button id="profileResetDimsBtn" onclick="resetCustomDimensions()" title="Reset custom dimensions to standard size" class="px-2.5 h-8 bg-white border border-slate-300 rounded hover:bg-slate-100 font-semibold text-slate-600 text-xs flex items-center justify-center shadow-sm transition">Reset Dims</button>
@@ -263,7 +263,7 @@
                         <div class="bg-slate-50 px-4 py-2 border-b border-slate-100 flex justify-between items-center no-print">
                             <div>
                                 <h3 class="font-bold text-slate-700">Flat Pattern Layout</h3>
-                                <p class="text-[10px] text-slate-400">Wheel zoom &bull; Middle-click drag to pan</p>
+                                <p class="text-[10px] text-slate-400">Rounded to nearest 0.5 mm &bull; Wheel zoom &bull; Middle-click drag to pan</p>
                             </div>
                             <div class="flex gap-1.5">
                                 <button onclick="resetFlatView()" title="Fit to view" class="px-2 h-8 bg-white border border-slate-300 rounded hover:bg-slate-100 font-semibold text-slate-600 text-xs flex items-center justify-center shadow-sm">Fit</button>
@@ -405,10 +405,10 @@
                                 <span id="lipEvoNote" class="hidden text-[10px] font-semibold text-amber-600 normal-case block">(Ignored - Evo 30 mm)</span>
                             </label>
                             <div class="flex items-center">
-                                <input type="number" id="lipInput" value="30" step="1" min="10" class="w-full p-1.5 bg-white border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm text-slate-900 disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed">
+                                <input type="number" id="lipInput" value="30" step="1" min="15" class="w-full p-1.5 bg-white border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm text-slate-900 disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed">
                                 <span class="ml-1.5 text-xs text-slate-500">mm</span>
                             </div>
-                            <p class="text-[10px] text-slate-400 mt-1">Vertical drop at bottom</p>
+                            <p class="text-[10px] text-slate-400 mt-1">Min 15 mm vertical drop</p>
                         </div>
 
                         <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
@@ -529,7 +529,7 @@
     </div>
 
     <!-- Inline Floating Dimension Editor -->
-    <input id="inlineDimEditor" type="number" step="0.1" min="1" class="hidden fixed z-50 w-24 px-2 py-1 text-xs font-mono font-bold text-center bg-white border-2 border-blue-600 rounded shadow-lg outline-none text-slate-900 no-print">
+    <input id="inlineDimEditor" type="number" step="0.5" min="15" class="hidden fixed z-50 w-24 px-2 py-1 text-xs font-mono font-bold text-center bg-white border-2 border-blue-600 rounded shadow-lg outline-none text-slate-900 no-print">
 
     <script src="js/config.js"></script>
     <script src="js/nesting.js"></script>
