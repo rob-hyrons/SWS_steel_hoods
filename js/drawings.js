@@ -256,6 +256,7 @@ function openInlineEditor(hit) {
     const screenX = rect.left + (hit.mx * scaleX);
     const screenY = rect.top + (hit.my * scaleY);
 
+    inlineEditorEl.min = hit.key === 'setback' ? '0' : String(CONSTANTS.minFoldLength);
     inlineEditorEl.value = Number(hit.value.toFixed(1));
     inlineEditorEl.style.left = `${Math.max(8, Math.min(window.innerWidth - 104, screenX - 48))}px`;
     inlineEditorEl.style.top = `${Math.max(8, Math.min(window.innerHeight - 36, screenY - 14))}px`;
@@ -1291,10 +1292,14 @@ function drawProfile(mExt, fExt, fType, t, r, showFemale, hoodStyle, gap, epTop,
 // --- Flat Pattern Drawing ---
 function formatWidthLabel(piecesList) {
     if (!piecesList || piecesList.length === 0) return '';
-    if (piecesList.length === 1) return `Width: ${piecesList[0].width.toFixed(0)} mm`;
+    const fmtW = (w) => {
+        const rounded = Math.round(w * 2) / 2;
+        return Number.isInteger(rounded) ? rounded.toFixed(0) : rounded.toFixed(1);
+    };
+    if (piecesList.length === 1) return `Width: ${fmtW(piecesList[0].width)} mm`;
     const allSame = piecesList.every(p => Math.abs(p.width - piecesList[0].width) < 0.5);
-    if (allSame) return `Width: ${piecesList[0].width.toFixed(0)} mm (×${piecesList.length} pcs)`;
-    return `Widths: ${piecesList.map(p => p.width.toFixed(0)).join(' & ')} mm`;
+    if (allSame) return `Width: ${fmtW(piecesList[0].width)} mm (×${piecesList.length} pcs)`;
+    return `Widths: ${piecesList.map(p => fmtW(p.width)).join(' & ')} mm`;
 }
 
 function drawFlat(s) {
@@ -1310,7 +1315,7 @@ function drawFlat(s) {
     const widthPlan = s.widthPlan;
 
     const barW = 360;
-    const colPx = 22;
+    const colPx = 26;
     const malePieces = widthPlan ? widthPlan.pieces.filter(p => p.type === 'male') : [{ width: 3000 }];
     const femalePieces = widthPlan ? widthPlan.pieces.filter(p => p.type === 'female') : [];
 
@@ -1327,27 +1332,27 @@ function drawFlat(s) {
         ctxF.strokeRect(topLeft.x, topLeft.y, wScaled, hScaled);
 
         ctxF.fillStyle = color;
-        ctxF.font = "bold 13px Inter";
+        ctxF.font = "bold 15px Inter";
         ctxF.textAlign = "left";
         ctxF.textBaseline = "alphabetic";
-        ctxF.fillText(label, topLeft.x, topLeft.y - 12);
+        ctxF.fillText(label, topLeft.x, topLeft.y - 14);
 
         if (widthText) {
-            const wDimY = topLeft.y + hScaled + 16;
+            const wDimY = topLeft.y + hScaled + 18;
             ctxF.beginPath();
             ctxF.strokeStyle = color;
-            ctxF.lineWidth = 1.2;
+            ctxF.lineWidth = 1.3;
             ctxF.moveTo(topLeft.x, wDimY);
             ctxF.lineTo(topLeft.x + wScaled, wDimY);
-            ctxF.moveTo(topLeft.x, wDimY - 4); ctxF.lineTo(topLeft.x, wDimY + 4);
-            ctxF.moveTo(topLeft.x + wScaled, wDimY - 4); ctxF.lineTo(topLeft.x + wScaled, wDimY + 4);
+            ctxF.moveTo(topLeft.x, wDimY - 5); ctxF.lineTo(topLeft.x, wDimY + 5);
+            ctxF.moveTo(topLeft.x + wScaled, wDimY - 5); ctxF.lineTo(topLeft.x + wScaled, wDimY + 5);
             ctxF.stroke();
 
-            ctxF.font = "bold 11px Roboto Mono";
+            ctxF.font = "bold 12.5px Roboto Mono";
             const tw = ctxF.measureText(widthText).width;
             const wx = topLeft.x + wScaled / 2;
             ctxF.fillStyle = "white";
-            ctxF.fillRect(wx - tw / 2 - 4, wDimY - 7, tw + 8, 14);
+            ctxF.fillRect(wx - tw / 2 - 5, wDimY - 9, tw + 10, 18);
             ctxF.fillStyle = color;
             ctxF.textAlign = "center";
             ctxF.textBaseline = "middle";
@@ -1360,16 +1365,16 @@ function drawFlat(s) {
             const sBot = toFlatScreen(xPos, yPos + yVal).y;
 
             ctxF.beginPath();
-            ctxF.strokeStyle = isHighlighted ? "#d97706" : (isTotal ? "#1e293b" : "#475569");
-            ctxF.lineWidth = isHighlighted ? 2 : (isTotal ? 1.5 : 1);
+            ctxF.strokeStyle = isHighlighted ? "#d97706" : (isTotal ? "#0f172a" : "#475569");
+            ctxF.lineWidth = isHighlighted ? 2.2 : (isTotal ? 1.6 : 1.1);
             ctxF.moveTo(dimX, sTop); ctxF.lineTo(dimX, sBot);
             ctxF.moveTo(dimX - 5, sTop); ctxF.lineTo(dimX + 5, sTop);
             ctxF.moveTo(dimX - 5, sBot); ctxF.lineTo(dimX + 5, sBot);
             ctxF.stroke();
 
             ctxF.beginPath();
-            ctxF.strokeStyle = isHighlighted ? "#f59e0b99" : "#94a3b844";
-            ctxF.lineWidth = isHighlighted ? 1.25 : 0.75;
+            ctxF.strokeStyle = isHighlighted ? "#f59e0b99" : "#94a3b855";
+            ctxF.lineWidth = isHighlighted ? 1.3 : 0.85;
             ctxF.moveTo(topLeft.x + wScaled, sBot);
             ctxF.lineTo(dimX, sBot);
             ctxF.stroke();
@@ -1378,11 +1383,11 @@ function drawFlat(s) {
             ctxF.save();
             ctxF.translate(dimX, my);
             ctxF.rotate(-Math.PI / 2);
-            ctxF.font = (isTotal || isHighlighted) ? "bold 11px Roboto Mono" : "11px Roboto Mono";
+            ctxF.font = "bold 12.5px Roboto Mono";
             const tw = ctxF.measureText(textStr).width;
             ctxF.fillStyle = isHighlighted ? "#fef3c7" : "white";
-            ctxF.fillRect(-tw / 2 - 3, -7, tw + 6, 14);
-            ctxF.fillStyle = isHighlighted ? "#b45309" : (isTotal ? "#0f172a" : "#1e293b");
+            ctxF.fillRect(-tw / 2 - 4, -9, tw + 8, 18);
+            ctxF.fillStyle = isHighlighted ? "#b45309" : (isTotal ? "#000000" : "#1e293b");
             ctxF.textAlign = "center";
             ctxF.textBaseline = "middle";
             ctxF.fillText(textStr, 0, 0);
@@ -1395,41 +1400,42 @@ function drawFlat(s) {
 
             if (isHighlighted) {
                 ctxF.fillStyle = "rgba(250, 204, 21, 0.35)";
-                ctxF.fillRect(topLeft.x, yPx - 8, wScaled, 16);
+                ctxF.fillRect(topLeft.x, yPx - 9, wScaled, 18);
             }
 
             ctxF.beginPath();
             ctxF.strokeStyle = isHighlighted ? "#b45309" : "#ef4444";
-            ctxF.lineWidth = isHighlighted ? 3 : 1.5;
+            ctxF.lineWidth = isHighlighted ? 3 : 1.6;
             ctxF.setLineDash([6, 4]);
             ctxF.moveTo(topLeft.x, yPx);
             ctxF.lineTo(topLeft.x + wScaled, yPx);
             ctxF.stroke();
             ctxF.setLineDash([]);
 
-            ctxF.fillStyle = isHighlighted ? "#b45309" : "#ef4444";
-            ctxF.font = isHighlighted ? "bold 11px Inter" : "bold 10px Inter";
+            // Black, larger text for UP / DOWN fold labels
+            ctxF.fillStyle = isHighlighted ? "#b45309" : "#000000";
+            ctxF.font = "bold 12px Inter";
             ctxF.textAlign = "right";
             ctxF.textBaseline = "middle";
-            ctxF.fillText(`${dir} ${angle}°`, topLeft.x - 6, yPx);
+            ctxF.fillText(`${dir} ${angle}°`, topLeft.x - 8, yPx);
 
             const bx = topLeft.x + (wScaled / 2);
             if (isHighlighted) {
                 ctxF.beginPath();
-                ctxF.arc(bx, yPx, 14, 0, Math.PI * 2);
+                ctxF.arc(bx, yPx, 15, 0, Math.PI * 2);
                 ctxF.fillStyle = "rgba(250, 204, 21, 0.5)";
                 ctxF.fill();
             }
 
             ctxF.beginPath();
-            ctxF.arc(bx, yPx, isHighlighted ? 10.5 : 9, 0, Math.PI * 2);
+            ctxF.arc(bx, yPx, isHighlighted ? 11.5 : 10.5, 0, Math.PI * 2);
             ctxF.fillStyle = isHighlighted ? "#facc15" : "white";
             ctxF.fill();
-            ctxF.lineWidth = isHighlighted ? 2.5 : 1.5;
+            ctxF.lineWidth = isHighlighted ? 2.5 : 1.6;
             ctxF.strokeStyle = isHighlighted ? "#b45309" : color;
             ctxF.stroke();
             ctxF.fillStyle = isHighlighted ? "#78350f" : color;
-            ctxF.font = isHighlighted ? "bold 11px Inter" : "bold 10px Inter";
+            ctxF.font = "bold 11.5px Inter";
             ctxF.textAlign = "center";
             ctxF.textBaseline = "middle";
             ctxF.fillText(index, bx, yPx + 0.5);
@@ -1452,11 +1458,11 @@ function drawFlat(s) {
             const isHighlighted = !!(selectedBend && selectedBend.part === partKey && selectedBend.index === foldIdx);
 
             drawFoldLine(currentPos, dirs[i] || "DOWN", angles[i] || 90, foldIdx, isHighlighted);
-            drawVerticalDim(currentPos, dimCol, currentPos.toFixed(1), false, isHighlighted);
+            drawVerticalDim(currentPos, dimCol, roundHalfMm(currentPos), false, isHighlighted);
             dimCol++;
         });
 
-        drawVerticalDim(flatLen, numFolds + 1, `Total: ${flatLen.toFixed(1)} mm`, true, false);
+        drawVerticalDim(flatLen, numFolds + 1, `Total: ${roundHalfMm(flatLen)} mm`, true, false);
     };
 
     const maleWidthLabel = formatWidthLabel(malePieces);
@@ -1466,42 +1472,42 @@ function drawFlat(s) {
     if (isSplitSection) {
         let row1X = 0;
         renderVerticalStrip(s.upperMaleSegs, s.maleUpperFlat, s.upperMaleDirs, s.upperMaleAngles, '#2563eb', row1X, 0, "MALE Upper Hood", 'male_upper', maleWidthLabel);
-        row1X += barW + (((s.upperMaleSegs.length + 1) * colPx + 75) / flatState.scale);
+        row1X += barW + (((s.upperMaleSegs.length + 1) * colPx + 95) / flatState.scale);
 
         if (showFemale) {
             renderVerticalStrip(s.upperFemSegs, s.femUpperFlat, s.upperMaleDirs, s.upperMaleAngles, '#dc2626', row1X, 0, "FEMALE Upper Hood", 'female_upper', femWidthLabel);
         }
 
         const row1Max = Math.max(s.maleUpperFlat, showFemale ? s.femUpperFlat : 0);
-        const row2Y = row1Max + (90 / flatState.scale);
+        const row2Y = row1Max + (95 / flatState.scale);
         let row2X = 0;
         renderVerticalStrip(s.lowerMaleSegs, s.maleLowerFlat, s.lowerMaleDirs, s.lowerMaleAngles, '#0891b2', row2X, row2Y, "MALE Lower Hood (25mm Lip)", 'male_lower', maleWidthLabel);
-        row2X += barW + (((s.lowerMaleSegs.length + 1) * colPx + 75) / flatState.scale);
+        row2X += barW + (((s.lowerMaleSegs.length + 1) * colPx + 95) / flatState.scale);
 
         if (showFemale) {
             renderVerticalStrip(s.lowerFemSegs, s.femLowerFlat, s.lowerMaleDirs, s.lowerMaleAngles, '#be123c', row2X, row2Y, "FEMALE Lower Hood (25mm Lip)", 'female_lower', femWidthLabel);
         }
 
         const row2Max = Math.max(s.maleLowerFlat, showFemale ? s.femLowerFlat : 0);
-        nextRowY = row2Y + row2Max + (90 / flatState.scale);
+        nextRowY = row2Y + row2Max + (95 / flatState.scale);
     } else {
         let row1X = 0;
         renderVerticalStrip(s.maleSegs, s.maleFlat, s.bendDirs, s.bendAngles, '#2563eb', row1X, 0, "MALE Hood", 'male', maleWidthLabel);
-        row1X += barW + (((s.maleSegs.length + 1) * colPx + 75) / flatState.scale);
+        row1X += barW + (((s.maleSegs.length + 1) * colPx + 95) / flatState.scale);
 
         if (showFemale) {
             renderVerticalStrip(s.femaleSegs, s.femaleFlat, s.bendDirs, s.bendAngles, '#dc2626', row1X, 0, "FEMALE Hood", 'female', femWidthLabel);
         }
 
         const row1Max = Math.max(s.maleFlat, showFemale ? s.femaleFlat : 0);
-        nextRowY = row1Max + (100 / flatState.scale);
+        nextRowY = row1Max + (105 / flatState.scale);
     }
 
     if (fasciaData) {
         let rowFX = 0;
         const fLabel = fasciaData.style === 'c_section' ? "MALE Fascia (C-Sec)" : "MALE Fascia (Std)";
         renderVerticalStrip(fasciaData.segs, fasciaData.flatLen, fasciaData.bendDirs, fasciaData.bendAngles, '#ea580c', rowFX, nextRowY, fLabel, 'fascia', maleWidthLabel);
-        rowFX += barW + (((fasciaData.segs.length + 1) * colPx + 75) / flatState.scale);
+        rowFX += barW + (((fasciaData.segs.length + 1) * colPx + 95) / flatState.scale);
 
         if (fasciaData.female) {
             const ffLabel = fasciaData.style === 'c_section' ? "FEMALE Fascia (C-Sec)" : "FEMALE Fascia (Std)";

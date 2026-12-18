@@ -1,4 +1,4 @@
-// --- DOM Bindings, Settings Modal, Main Calculation Pipeline & Init ---
+// --- DOM Bindings, Settings Modal, Dedicated 2-Page Print Window, Main Pipeline & Init ---
 
 const ui = {
     settingsBtn: document.getElementById('settingsBtn'),
@@ -128,12 +128,6 @@ function refreshUniqueRef() {
     updateDrawingRef();
 }
 
-function printReport() {
-    currentUniqueRef = generateUniqueRef();
-    updateDrawingRef();
-    window.print();
-}
-
 function updateDrawingRef() {
     const userRef = ui.drawingRef.value.trim();
     const combinedRef = userRef ? `${userRef} | ${currentUniqueRef}` : currentUniqueRef;
@@ -143,6 +137,274 @@ function updateDrawingRef() {
     if (ui.printHeaderUniqueId) ui.printHeaderUniqueId.textContent = currentUniqueRef;
     if (ui.printCuttingUserRef) ui.printCuttingUserRef.textContent = userRef || '—';
     if (ui.printCuttingUniqueId) ui.printCuttingUniqueId.textContent = currentUniqueRef;
+}
+
+// --- Dedicated 2-Page Print Window (Drawings Only + Reference/Unique ID) ---
+function printReport() {
+    currentUniqueRef = generateUniqueRef();
+    updateDrawingRef();
+
+    // Clear any temporary bend highlight before capturing print snapshots
+    const prevSelected = selectedBend;
+    if (selectedBend) {
+        selectedBend = null;
+        redrawProfileOnly();
+        redrawFlatOnly();
+    }
+
+    const userRef = ui.drawingRef.value.trim() || '—';
+    const uid = currentUniqueRef;
+    const includePage2 = !ui.printCuttingCheck || ui.printCuttingCheck.checked;
+
+    const profileImgUrl = profileCanvas.toDataURL('image/png');
+    const planImgUrl = planCanvas.toDataURL('image/png');
+    const flatImgUrl = flatCanvas.toDataURL('image/png');
+
+    const cuttingSvgEl = document.getElementById('hoodCuttingPatternSvg');
+    const cuttingHtml = cuttingSvgEl
+        ? cuttingSvgEl.outerHTML
+        : '<div style="padding:20px;color:#b91c1c;font-family:sans-serif;font-size:13px;">No cutting pattern available (part exceeds sheet size).</div>';
+
+    if (prevSelected) {
+        selectedBend = prevSelected;
+        redrawProfileOnly();
+        redrawFlatOnly();
+    }
+
+    const printWin = window.open('', '_blank');
+    if (!printWin) {
+        // Fallback if pop-ups are blocked
+        window.print();
+        return;
+    }
+
+    const page2Html = includePage2 ? `
+        <section class="sheet-page">
+            <div class="ref-bar">
+                <div><span class="lbl">Drawing Reference:</span> <span class="val">${escapeHtml(userRef)}</span></div>
+                <div><span class="lbl">Unique ID:</span> <span class="val">${escapeHtml(uid)}</span></div>
+            </div>
+            <div class="box full-box">
+                <div class="box-title">Sheet Cutting Pattern</div>
+                <div class="box-body svg-body">${cuttingHtml}</div>
+            </div>
+        </section>
+    ` : '';
+
+    const docHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Drawing ${escapeHtml(uid)}</title>
+<style>
+    @page { size: A4 landscape; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body {
+        margin: 0;
+        padding: 0;
+        background: #cbd5e1;
+        font-family: Arial, Helvetica, sans-serif;
+        color: #0f172a;
+    }
+    .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 18px;
+        background: #0f172a;
+        color: #f8fafc;
+        font-size: 13px;
+    }
+    .toolbar-actions { display: flex; gap: 10px; }
+    .btn {
+        border: none;
+        border-radius: 6px;
+        padding: 8px 14px;
+        font-weight: 700;
+        font-size: 13px;
+        cursor: pointer;
+    }
+    .btn-print { background: #2563eb; color: #ffffff; }
+    .btn-print:hover { background: #1d4ed8; }
+    .btn-close { background: #334155; color: #f8fafc; }
+    .btn-close:hover { background: #475569; }
+    .pages-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        padding: 16px;
+    }
+    .sheet-page {
+        width: 297mm;
+        height: 209mm;
+        background: #ffffff;
+        padding: 7mm;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+        overflow: hidden;
+    }
+    .ref-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1.5px solid #000000;
+        padding-bottom: 4px;
+        font-size: 12px;
+        flex-shrink: 0;
+    }
+    .ref-bar .lbl {
+        font-size: 9.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #475569;
+        margin-right: 4px;
+    }
+    .ref-bar .val {
+        font-family: "Courier New", monospace;
+        font-weight: 700;
+        font-size: 13px;
+        color: #000000;
+    }
+    .page1-grid {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+    }
+    .left-col {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-height: 0;
+    }
+    .box {
+        border: 1px solid #000000;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        background: #ffffff;
+    }
+    .profile-box { flex: 2.3; }
+    .plan-box { flex: 1; }
+    .flat-box { height: 100%; }
+    .full-box { flex: 1; min-height: 0; }
+    .box-title {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        padding: 3px 6px;
+        border-bottom: 1px solid #cbd5e1;
+        background: #f8fafc;
+        flex-shrink: 0;
+    }
+    .box-body {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px;
+        overflow: hidden;
+    }
+    .box-body img {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        display: block;
+    }
+    .svg-body svg {
+        width: 100%;
+        height: 100%;
+        max-height: 100%;
+        border: none !important;
+        display: block;
+    }
+    @media print {
+        html, body { background: #ffffff !important; }
+        .toolbar { display: none !important; }
+        .pages-wrap { padding: 0 !important; gap: 0 !important; display: block !important; }
+        .sheet-page {
+            box-shadow: none !important;
+            margin: 0 !important;
+            page-break-after: always;
+            break-after: page;
+        }
+        .sheet-page:last-child {
+            page-break-after: auto;
+            break-after: auto;
+        }
+    }
+</style>
+</head>
+<body>
+    <div class="toolbar">
+        <span>Print Preview &mdash; Drawing Ref: <strong>${escapeHtml(userRef)}</strong> | ID: <strong>${escapeHtml(uid)}</strong></span>
+        <div class="toolbar-actions">
+            <button type="button" id="pwPrintBtn" class="btn btn-print">Print / Save as PDF</button>
+            <button type="button" id="pwCloseBtn" class="btn btn-close">Close</button>
+        </div>
+    </div>
+    <div class="pages-wrap">
+        <section class="sheet-page">
+            <div class="ref-bar">
+                <div><span class="lbl">Drawing Reference:</span> <span class="val">${escapeHtml(userRef)}</span></div>
+                <div><span class="lbl">Unique ID:</span> <span class="val">${escapeHtml(uid)}</span></div>
+            </div>
+            <div class="page1-grid">
+                <div class="left-col">
+                    <div class="box profile-box">
+                        <div class="box-title">Section Profile</div>
+                        <div class="box-body"><img src="${profileImgUrl}" alt="Section Profile"></div>
+                    </div>
+                    <div class="box plan-box">
+                        <div class="box-title">Plan View (Top-Down Width &amp; Overlaps)</div>
+                        <div class="box-body"><img src="${planImgUrl}" alt="Plan View"></div>
+                    </div>
+                </div>
+                <div class="box flat-box">
+                    <div class="box-title">Flat Pattern Layout</div>
+                    <div class="box-body"><img src="${flatImgUrl}" alt="Flat Pattern Layout"></div>
+                </div>
+            </div>
+        </section>
+        ${page2Html}
+    </div>
+</body>
+</html>`;
+
+    printWin.document.open();
+    printWin.document.write(docHtml);
+    printWin.document.close();
+
+    const triggerPrint = () => {
+        const pBtn = printWin.document.getElementById('pwPrintBtn');
+        const cBtn = printWin.document.getElementById('pwCloseBtn');
+        if (pBtn) pBtn.onclick = () => printWin.print();
+        if (cBtn) cBtn.onclick = () => printWin.close();
+        printWin.focus();
+        printWin.print();
+    };
+
+    const imgs = Array.from(printWin.document.images || []);
+    if (imgs.length === 0) {
+        setTimeout(triggerPrint, 120);
+    } else {
+        Promise.all(
+            imgs.map(img => img.complete
+                ? Promise.resolve()
+                : new Promise(res => { img.onload = res; img.onerror = res; }))
+        ).then(() => setTimeout(triggerPrint, 80));
+    }
 }
 
 // --- Cutting Pattern Print Toggle & SVG Export ---
@@ -442,6 +704,10 @@ function escapeHtml(str) {
         .replace(/'/g, '&#39;');
 }
 
+function roundHalfMm(val) {
+    return (Math.round(Number(val) * 2) / 2).toFixed(1);
+}
+
 function getEvoDefaultSetback(size) {
     if (EVO_SETBACKS[size] !== undefined) return EVO_SETBACKS[size];
     if (size <= 325) return 100;
@@ -465,7 +731,7 @@ function computeFlatLength(segments, bendAngles, t, r) {
 let currentUniqueRef = generateUniqueRef();
 
 let profileState = { scale: 1.0, panX: 50, panY: 50 };
-let flatState = { scale: 1.0, panX: 75, panY: 45 };
+let flatState = { scale: 1.0, panX: 88, panY: 45 };
 let autoScaleProfile = true;
 let autoScaleFlat = true;
 
@@ -525,7 +791,7 @@ ui.saveConfigBtn.addEventListener('click', () => {
     ui.settingsSaveStatus.className = 'text-xs font-bold text-emerald-700';
 });
 
-// --- Custom Dimension Helpers ---
+// --- Custom Dimension Helpers (Enforcing Minimum 15 mm Foldable Leg) ---
 function hasAnyCustomDimension() {
     const isEvo = (ui.hoodType.value === '3sided_evo' || ui.hoodType.value === '2sided_evo');
     if (ui.topSide.value === 'custom') return true;
@@ -570,37 +836,41 @@ function resetCustomDimensions() {
 }
 
 function applyCustomDimension(key, val) {
+    const MIN_FOLD = CONSTANTS.minFoldLength;
     const hoodStyle = ui.hoodType.value;
     const isEvo = (hoodStyle === '3sided_evo' || hoodStyle === '2sided_evo');
     if (val <= 0 && key !== 'setback') return;
 
     if (key === 'fascia_r') {
-        customFasciaReturnLen = Math.max(5, val);
+        customFasciaReturnLen = Math.max(MIN_FOLD, val);
     } else if (isEvo) {
         const curSize = ui.topSide.value === 'custom'
             ? (parseFloat(ui.customEvoSizeInput.value) || 300)
             : (parseInt(ui.topSide.value, 10) || 300);
 
         if (key === 'evo_size') {
-            ui.customEvoSizeInput.value = val;
+            ui.customEvoSizeInput.value = Math.max(80, val);
             ui.topSide.value = 'custom';
             customEvoOverrides = {};
             syncHoodStyleUI();
         } else if (key === 'evo_top') {
-            customEvoOverrides.top = val;
+            customEvoOverrides.top = Math.max(MIN_FOLD, val);
         } else if (key === 'evo_vert') {
-            customEvoOverrides.vert = val;
+            customEvoOverrides.vert = Math.max(MIN_FOLD, val);
         } else if (key === 'evo_chamfer') {
-            customEvoOverrides.chamferLeg = val / Math.SQRT2;
+            customEvoOverrides.chamferLeg = Math.max(MIN_FOLD, val) / Math.SQRT2;
         } else if (key === 'evo_bot') {
             const currentTop = customEvoOverrides.top !== undefined ? customEvoOverrides.top : 0.75 * curSize;
-            customEvoOverrides.setback = Math.max(0, currentTop - val);
+            const clampedBot = Math.max(MIN_FOLD, Math.min(currentTop, val));
+            customEvoOverrides.setback = Math.max(0, currentTop - clampedBot);
         } else if (key === 'setback') {
-            customEvoOverrides.setback = Math.max(0, val);
+            const currentTop = customEvoOverrides.top !== undefined ? customEvoOverrides.top : 0.75 * curSize;
+            const maxSb = Math.max(0, currentTop - MIN_FOLD);
+            customEvoOverrides.setback = Math.max(0, Math.min(maxSb, val));
         } else if (key === 'lip') {
-            customEvoOverrides.lip = Math.max(1, val);
+            customEvoOverrides.lip = Math.max(MIN_FOLD, val);
         } else if (key === 'feature') {
-            customEvoOverrides.feature = Math.max(1, val);
+            customEvoOverrides.feature = Math.max(MIN_FOLD, val);
         }
         syncHoodStyleUI();
     } else {
@@ -612,23 +882,25 @@ function applyCustomDimension(key, val) {
             : (parseInt(ui.topSide.value, 10) || 300);
 
         if (key === 'std_top') {
-            ui.customTopInput.value = val;
+            ui.customTopInput.value = Math.max(MIN_FOLD, val);
             ui.customVertInput.value = curVert;
             ui.topSide.value = 'custom';
             syncHoodStyleUI();
         } else if (key === 'std_vert') {
             ui.customTopInput.value = curTop;
-            ui.customVertInput.value = val;
+            ui.customVertInput.value = Math.max(MIN_FOLD, val);
             ui.topSide.value = 'custom';
             syncHoodStyleUI();
         } else if (key === 'std_bot') {
-            ui.setbackInput.value = Math.max(0, Math.round((curTop - val) * 10) / 10);
+            const clampedBot = Math.max(MIN_FOLD, Math.min(curTop, val));
+            ui.setbackInput.value = Math.max(0, Math.round((curTop - clampedBot) * 10) / 10);
         } else if (key === 'setback') {
-            ui.setbackInput.value = Math.max(0, val);
+            const maxSb = Math.max(0, curTop - MIN_FOLD);
+            ui.setbackInput.value = Math.max(0, Math.min(maxSb, val));
         } else if (key === 'lip') {
-            ui.lipInput.value = Math.max(1, val);
+            ui.lipInput.value = Math.max(MIN_FOLD, val);
         } else if (key === 'feature') {
-            customFeatureLen = Math.max(1, val);
+            customFeatureLen = Math.max(MIN_FOLD, val);
         }
     }
 
@@ -755,6 +1027,11 @@ changeInputs.forEach(el => el.addEventListener('change', () => {
     } else if (el === ui.splitCheck) {
         manualSplitChecked = ui.splitCheck.checked;
         selectedBend = null;
+    } else if (el === ui.lipInput) {
+        const lv = parseFloat(ui.lipInput.value);
+        if (!isNaN(lv) && lv < CONSTANTS.minFoldLength) {
+            ui.lipInput.value = CONSTANTS.minFoldLength;
+        }
     } else if (el === ui.unrestrictPowderCheck) {
         saveConfigToLocalStorage(ui.unrestrictPowderCheck.checked);
     } else if (el === ui.fasciaCheck) {
@@ -826,6 +1103,7 @@ function renderNestingResults(nesting) {
 
 // --- Main Calculation & Render Pipeline ---
 function update() {
+    const MIN_FOLD = CONSTANTS.minFoldLength;
     const hoodStyle = ui.hoodType.value;
     const isTwoSidedStd = hoodStyle === '2sided';
     const isThreeSidedEvo = hoodStyle === '3sided_evo';
@@ -846,8 +1124,8 @@ function update() {
         epTop = size;
         epVert = size;
     } else if (isCustomSize) {
-        epTop = Math.max(50, parseFloat(ui.customTopInput.value) || 300);
-        epVert = Math.max(50, parseFloat(ui.customVertInput.value) || 300);
+        epTop = Math.max(MIN_FOLD, parseFloat(ui.customTopInput.value) || 300);
+        epVert = Math.max(MIN_FOLD, parseFloat(ui.customVertInput.value) || 300);
         size = Math.max(epTop, epVert);
     } else {
         size = parseInt(ui.topSide.value, 10) || 300;
@@ -862,12 +1140,13 @@ function update() {
 
     let lipVal, setbackVal;
     if (isEvoAny) {
-        lipVal = customEvoOverrides.lip !== undefined ? customEvoOverrides.lip : CONSTANTS.evoLip;
+        lipVal = Math.max(MIN_FOLD, customEvoOverrides.lip !== undefined ? customEvoOverrides.lip : CONSTANTS.evoLip);
         setbackVal = customEvoOverrides.setback !== undefined ? customEvoOverrides.setback : getEvoDefaultSetback(size);
     } else {
-        lipVal = parseFloat(ui.lipInput.value) || 30;
+        lipVal = Math.max(MIN_FOLD, parseFloat(ui.lipInput.value) || 30);
         setbackVal = parseFloat(ui.setbackInput.value);
         if (isNaN(setbackVal)) setbackVal = 0;
+        setbackVal = Math.max(0, Math.min(setbackVal, Math.max(0, epTop - MIN_FOLD)));
     }
 
     ui.featureLabel.innerText = isTwoSidedAny ? "Ceiling Fixing Flange" : "Wall Upstand";
@@ -886,15 +1165,16 @@ function update() {
     let upperFemSegs = [], lowerFemSegs = [];
 
     if (isThreeSidedEvo) {
-        const featVal = customEvoOverrides.feature !== undefined ? customEvoOverrides.feature : CONSTANTS.evoFeature;
-        const chamferLeg = customEvoOverrides.chamferLeg !== undefined ? customEvoOverrides.chamferLeg : (0.25 * size);
-        const topInt = customEvoOverrides.top !== undefined ? customEvoOverrides.top : (0.75 * size);
-        const vertInt = customEvoOverrides.vert !== undefined ? customEvoOverrides.vert : (0.50 * size);
+        const featVal = Math.max(MIN_FOLD, customEvoOverrides.feature !== undefined ? customEvoOverrides.feature : CONSTANTS.evoFeature);
+        const chamferLeg = Math.max(MIN_FOLD / Math.SQRT2, customEvoOverrides.chamferLeg !== undefined ? customEvoOverrides.chamferLeg : (0.25 * size));
+        const topInt = Math.max(MIN_FOLD, customEvoOverrides.top !== undefined ? customEvoOverrides.top : (0.75 * size));
+        const vertInt = Math.max(MIN_FOLD, customEvoOverrides.vert !== undefined ? customEvoOverrides.vert : (0.50 * size));
         const chamferInt = chamferLeg * Math.SQRT2;
 
+        setbackVal = Math.max(0, Math.min(setbackVal, Math.max(0, topInt - MIN_FOLD)));
         epTop = topInt + chamferLeg;
         epVert = vertInt + (2 * chamferLeg);
-        const botInt = Math.max(5, topInt - setbackVal);
+        const botInt = Math.max(MIN_FOLD, topInt - setbackVal);
 
         maleInt = { top: topInt, chamfer: chamferInt, vert: vertInt, bot: botInt, chamferLeg };
 
@@ -908,15 +1188,15 @@ function update() {
         };
 
         if (featureType === 'upstand') {
-            maleSegs.push(maleExt.feature); bendDirs.push("DOWN"); bendAngles.push(90);
-        } else if (featureType === 'inverted') {
             maleSegs.push(maleExt.feature); bendDirs.push("UP"); bendAngles.push(90);
+        } else if (featureType === 'inverted') {
+            maleSegs.push(maleExt.feature); bendDirs.push("DOWN"); bendAngles.push(90);
         }
         maleSegs.push(maleExt.top);     bendDirs.push("DOWN"); bendAngles.push(45);
         maleSegs.push(maleExt.chamfer); bendDirs.push("DOWN"); bendAngles.push(45);
         maleSegs.push(maleExt.vert);    bendDirs.push("DOWN"); bendAngles.push(45);
         maleSegs.push(maleExt.chamfer); bendDirs.push("DOWN"); bendAngles.push(45);
-        maleSegs.push(maleExt.bot);     bendDirs.push("DOWN"); bendAngles.push(90);
+        maleSegs.push(maleExt.bot);     bendDirs.push("UP");   bendAngles.push(90);
         maleSegs.push(maleExt.lip);
 
         let fTopLen = topInt + ((t + fOffset) * TAN_22_5);
@@ -924,42 +1204,43 @@ function update() {
         else if (featureType === 'inverted') fTopLen += fOffset;
 
         femExt = {
-            feature: Math.max(10, featVal - fOffset),
-            top: fTopLen,
+            feature: Math.max(MIN_FOLD, featVal - fOffset),
+            top: Math.max(MIN_FOLD, fTopLen),
             chamfer: maleExt.chamfer + (2 * fOffset * TAN_22_5),
             vert: maleExt.vert + (2 * fOffset * TAN_22_5),
-            bot: maleExt.bot - (fOffset * (1 - TAN_22_5)),
-            lip: Math.max(10, lipVal - fOffset)
+            bot: Math.max(MIN_FOLD, maleExt.bot - (fOffset * (1 - TAN_22_5))),
+            lip: Math.max(MIN_FOLD, lipVal - fOffset)
         };
 
         if (featureType !== 'none') femaleSegs.push(femExt.feature);
         femaleSegs.push(femExt.top, femExt.chamfer, femExt.vert, femExt.chamfer, femExt.bot, femExt.lip);
 
         if (featureType === 'upstand') {
-            upperMaleSegs.push(maleExt.feature); upperMaleDirs.push("DOWN"); upperMaleAngles.push(90);
+            upperMaleSegs.push(maleExt.feature); upperMaleDirs.push("UP"); upperMaleAngles.push(90);
             upperFemSegs.push(femExt.feature);
         } else if (featureType === 'inverted') {
-            upperMaleSegs.push(maleExt.feature); upperMaleDirs.push("UP"); upperMaleAngles.push(90);
+            upperMaleSegs.push(maleExt.feature); upperMaleDirs.push("DOWN"); upperMaleAngles.push(90);
             upperFemSegs.push(femExt.feature);
         }
         upperMaleSegs.push(maleExt.top);
         upperFemSegs.push(femExt.top);
 
         lowerMaleSegs = [lowerTopLip + (t * TAN_22_5), maleExt.chamfer, maleExt.vert, maleExt.chamfer, maleExt.bot, maleExt.lip];
-        lowerMaleDirs = ["DOWN", "DOWN", "DOWN", "DOWN", "DOWN"];
+        lowerMaleDirs = ["DOWN", "DOWN", "DOWN", "DOWN", "UP"];
         lowerMaleAngles = [45, 45, 45, 45, 90];
 
         lowerFemSegs = [lowerTopLip + ((t + fOffset) * TAN_22_5), femExt.chamfer, femExt.vert, femExt.chamfer, femExt.bot, femExt.lip];
     } else if (isTwoSidedEvo) {
-        const featVal = customEvoOverrides.feature !== undefined ? customEvoOverrides.feature : CONSTANTS.evoFeature;
-        const chamferLeg = customEvoOverrides.chamferLeg !== undefined ? customEvoOverrides.chamferLeg : (0.25 * size);
-        const topInt = customEvoOverrides.top !== undefined ? customEvoOverrides.top : (0.75 * size);
-        const vertInt = customEvoOverrides.vert !== undefined ? customEvoOverrides.vert : (0.75 * size);
+        const featVal = Math.max(MIN_FOLD, customEvoOverrides.feature !== undefined ? customEvoOverrides.feature : CONSTANTS.evoFeature);
+        const chamferLeg = Math.max(MIN_FOLD / Math.SQRT2, customEvoOverrides.chamferLeg !== undefined ? customEvoOverrides.chamferLeg : (0.25 * size));
+        const topInt = Math.max(MIN_FOLD, customEvoOverrides.top !== undefined ? customEvoOverrides.top : (0.75 * size));
+        const vertInt = Math.max(MIN_FOLD, customEvoOverrides.vert !== undefined ? customEvoOverrides.vert : (0.75 * size));
         const chamferInt = chamferLeg * Math.SQRT2;
 
+        setbackVal = Math.max(0, Math.min(setbackVal, Math.max(0, topInt - MIN_FOLD)));
         epTop = topInt + chamferLeg;
         epVert = vertInt + chamferLeg;
-        const botInt = Math.max(5, topInt - setbackVal);
+        const botInt = Math.max(MIN_FOLD, topInt - setbackVal);
 
         maleInt = { top: topInt, chamfer: chamferInt, vert: vertInt, bot: botInt, chamferLeg };
 
@@ -972,11 +1253,11 @@ function update() {
         };
 
         if (featureType !== 'none') {
-            maleSegs.push(maleExt.feature); bendDirs.push("DOWN"); bendAngles.push(90);
+            maleSegs.push(maleExt.feature); bendDirs.push("UP"); bendAngles.push(90);
         }
         maleSegs.push(maleExt.vert);    bendDirs.push("DOWN"); bendAngles.push(45);
         maleSegs.push(maleExt.chamfer); bendDirs.push("DOWN"); bendAngles.push(45);
-        maleSegs.push(maleExt.bot);     bendDirs.push("DOWN"); bendAngles.push(90);
+        maleSegs.push(maleExt.bot);     bendDirs.push("UP");   bendAngles.push(90);
         maleSegs.push(maleExt.lip);
 
         const fVert = (featureType === 'none')
@@ -984,18 +1265,18 @@ function update() {
             : (maleExt.vert - (fOffset * (1 - TAN_22_5)));
 
         femExt = {
-            feature: Math.max(10, featVal - fOffset),
-            vert: fVert,
+            feature: Math.max(MIN_FOLD, featVal - fOffset),
+            vert: Math.max(MIN_FOLD, fVert),
             chamfer: maleExt.chamfer + (2 * fOffset * TAN_22_5),
-            bot: maleExt.bot - (fOffset * (1 - TAN_22_5)),
-            lip: Math.max(10, lipVal - fOffset)
+            bot: Math.max(MIN_FOLD, maleExt.bot - (fOffset * (1 - TAN_22_5))),
+            lip: Math.max(MIN_FOLD, lipVal - fOffset)
         };
 
         if (featureType !== 'none') femaleSegs.push(femExt.feature);
         femaleSegs.push(femExt.vert, femExt.chamfer, femExt.bot, femExt.lip);
     } else {
-        const featVal = customFeatureLen !== null ? customFeatureLen : CONSTANTS.feature;
-        const epBotReturn = Math.max(10, epTop - setbackVal);
+        const featVal = Math.max(MIN_FOLD, customFeatureLen !== null ? customFeatureLen : CONSTANTS.feature);
+        const epBotReturn = Math.max(MIN_FOLD, epTop - setbackVal);
 
         let mTopLen = epTop + t;
         let fTopLen = epTop + t;
@@ -1021,20 +1302,20 @@ function update() {
 
         if (isTwoSidedStd) {
             if (featureType !== 'none') {
-                maleSegs.push(maleExt.feature); bendDirs.push("DOWN"); bendAngles.push(90);
+                maleSegs.push(maleExt.feature); bendDirs.push("UP"); bendAngles.push(90);
             }
             maleSegs.push(maleExt.vert); bendDirs.push("DOWN"); bendAngles.push(90);
-            maleSegs.push(maleExt.bot);  bendDirs.push("DOWN"); bendAngles.push(90);
+            maleSegs.push(maleExt.bot);  bendDirs.push("UP");   bendAngles.push(90);
             maleSegs.push(maleExt.lip);
         } else {
             if (featureType === 'upstand') {
-                maleSegs.push(maleExt.feature); bendDirs.push("DOWN"); bendAngles.push(90);
-            } else if (featureType === 'inverted') {
                 maleSegs.push(maleExt.feature); bendDirs.push("UP"); bendAngles.push(90);
+            } else if (featureType === 'inverted') {
+                maleSegs.push(maleExt.feature); bendDirs.push("DOWN"); bendAngles.push(90);
             }
             maleSegs.push(maleExt.top);  bendDirs.push("DOWN"); bendAngles.push(90);
             maleSegs.push(maleExt.vert); bendDirs.push("DOWN"); bendAngles.push(90);
-            maleSegs.push(maleExt.bot);  bendDirs.push("DOWN"); bendAngles.push(90);
+            maleSegs.push(maleExt.bot);  bendDirs.push("UP");   bendAngles.push(90);
             maleSegs.push(maleExt.lip);
         }
 
@@ -1042,7 +1323,7 @@ function update() {
         if (isTwoSidedStd) {
             fVert = maleExt.vert;
             fBot = maleExt.bot;
-            fFeature = Math.max(10, featVal - fOffset);
+            fFeature = Math.max(MIN_FOLD, featVal - fOffset);
             if (featureType === 'none') {
                 fVert = maleExt.vert + fOffset;
                 fBot = maleExt.bot;
@@ -1050,7 +1331,7 @@ function update() {
         } else {
             fVert = maleExt.vert + (2 * fOffset);
             fBot = maleExt.bot;
-            fFeature = Math.max(10, featVal - fOffset);
+            fFeature = Math.max(MIN_FOLD, featVal - fOffset);
         }
 
         femExt = {
@@ -1058,7 +1339,7 @@ function update() {
             top: fTopLen,
             vert: fVert,
             bot: fBot,
-            lip: Math.max(10, lipVal - fOffset)
+            lip: Math.max(MIN_FOLD, lipVal - fOffset)
         };
 
         if (isTwoSidedStd) {
@@ -1069,17 +1350,17 @@ function update() {
             femaleSegs.push(femExt.top, femExt.vert, femExt.bot, femExt.lip);
 
             if (featureType === 'upstand') {
-                upperMaleSegs.push(maleExt.feature); upperMaleDirs.push("DOWN"); upperMaleAngles.push(90);
+                upperMaleSegs.push(maleExt.feature); upperMaleDirs.push("UP"); upperMaleAngles.push(90);
                 upperFemSegs.push(femExt.feature);
             } else if (featureType === 'inverted') {
-                upperMaleSegs.push(maleExt.feature); upperMaleDirs.push("UP"); upperMaleAngles.push(90);
+                upperMaleSegs.push(maleExt.feature); upperMaleDirs.push("DOWN"); upperMaleAngles.push(90);
                 upperFemSegs.push(femExt.feature);
             }
             upperMaleSegs.push(maleExt.top);
             upperFemSegs.push(femExt.top);
 
             lowerMaleSegs = [lowerTopLip, maleExt.vert, maleExt.bot, maleExt.lip];
-            lowerMaleDirs = ["DOWN", "DOWN", "DOWN"];
+            lowerMaleDirs = ["DOWN", "DOWN", "UP"];
             lowerMaleAngles = [90, 90, 90];
 
             lowerFemSegs = [lowerTopLip, femExt.vert, femExt.bot, femExt.lip];
@@ -1101,7 +1382,7 @@ function update() {
     if (hasFascia) {
         const fStyle = ui.fasciaStyle.value;
         const fHeight = epVert;
-        const fReturn = customFasciaReturnLen !== null ? customFasciaReturnLen : CONSTANTS.fasciaReturn;
+        const fReturn = Math.max(MIN_FOLD, customFasciaReturnLen !== null ? customFasciaReturnLen : CONSTANTS.fasciaReturn);
 
         const fSegs = (fStyle === 'c_section')
             ? [fReturn + t, fHeight + (2 * t), fReturn + t]
@@ -1276,25 +1557,25 @@ function update() {
 
     if (isSplitSection) {
         ui.maleOutLabel.textContent = 'Male Upper Flat';
-        ui.maleOut.innerText = maleUpperFlat.toFixed(1) + " mm";
+        ui.maleOut.innerText = roundHalfMm(maleUpperFlat) + " mm";
         ui.maleLowerRow.classList.remove('hidden');
-        ui.maleLowerOut.innerText = maleLowerFlat.toFixed(1) + " mm";
+        ui.maleLowerOut.innerText = roundHalfMm(maleLowerFlat) + " mm";
 
-        ui.printMaleContainer.innerHTML = `M-Up: <span id="printMaleOut" class="font-mono font-bold">${maleUpperFlat.toFixed(1)} mm</span>`;
+        ui.printMaleContainer.innerHTML = `M-Up: <span id="printMaleOut" class="font-mono font-bold">${roundHalfMm(maleUpperFlat)} mm</span>`;
         ui.printMaleLowerContainer.classList.remove('hidden');
-        ui.printMaleLower.innerText = maleLowerFlat.toFixed(1) + " mm";
+        ui.printMaleLower.innerText = roundHalfMm(maleLowerFlat) + " mm";
 
         if (hasFemale) {
             ui.femaleRow.classList.remove('hidden');
             ui.femaleOutLabel.textContent = 'Female Upper Flat';
-            ui.femaleOut.innerText = femUpperFlat.toFixed(1) + " mm";
+            ui.femaleOut.innerText = roundHalfMm(femUpperFlat) + " mm";
             ui.femaleLowerRow.classList.remove('hidden');
-            ui.femaleLowerOut.innerText = femLowerFlat.toFixed(1) + " mm";
+            ui.femaleLowerOut.innerText = roundHalfMm(femLowerFlat) + " mm";
 
             ui.printFemCont.style.display = 'inline';
-            ui.printFemCont.innerHTML = `F-Up: <span id="printFemaleOut" class="font-mono font-bold">${femUpperFlat.toFixed(1)} mm</span>`;
+            ui.printFemCont.innerHTML = `F-Up: <span id="printFemaleOut" class="font-mono font-bold">${roundHalfMm(femUpperFlat)} mm</span>`;
             ui.printFemaleLowerContainer.classList.remove('hidden');
-            ui.printFemaleLower.innerText = femLowerFlat.toFixed(1) + " mm";
+            ui.printFemaleLower.innerText = roundHalfMm(femLowerFlat) + " mm";
         } else {
             ui.femaleRow.classList.add('hidden');
             ui.femaleLowerRow.classList.add('hidden');
@@ -1303,20 +1584,20 @@ function update() {
         }
     } else {
         ui.maleOutLabel.textContent = 'Male Flat';
-        ui.maleOut.innerText = maleFlat.toFixed(1) + " mm";
+        ui.maleOut.innerText = roundHalfMm(maleFlat) + " mm";
         ui.maleLowerRow.classList.add('hidden');
 
-        ui.printMaleContainer.innerHTML = `Male: <span id="printMaleOut" class="font-mono font-bold">${maleFlat.toFixed(1)} mm</span>`;
+        ui.printMaleContainer.innerHTML = `Male: <span id="printMaleOut" class="font-mono font-bold">${roundHalfMm(maleFlat)} mm</span>`;
         ui.printMaleLowerContainer.classList.add('hidden');
 
         if (hasFemale) {
             ui.femaleRow.classList.remove('hidden');
             ui.femaleOutLabel.textContent = 'Female Flat';
-            ui.femaleOut.innerText = femaleFlat.toFixed(1) + " mm";
+            ui.femaleOut.innerText = roundHalfMm(femaleFlat) + " mm";
             ui.femaleLowerRow.classList.add('hidden');
 
             ui.printFemCont.style.display = 'inline';
-            ui.printFemCont.innerHTML = `Fem: <span id="printFemaleOut" class="font-mono font-bold">${femaleFlat.toFixed(1)} mm</span>`;
+            ui.printFemCont.innerHTML = `Fem: <span id="printFemaleOut" class="font-mono font-bold">${roundHalfMm(femaleFlat)} mm</span>`;
             ui.printFemaleLowerContainer.classList.add('hidden');
         } else {
             ui.femaleRow.classList.add('hidden');
@@ -1329,15 +1610,15 @@ function update() {
     if (fasciaData) {
         ui.fasciaRow.classList.remove('hidden');
         ui.fasciaResultLabel.textContent = fasciaData.style === 'c_section' ? 'Fascia Flat (C-Sec)' : 'Fascia Flat (Std)';
-        ui.fasciaOut.innerText = fasciaData.flatLen.toFixed(1) + " mm";
+        ui.fasciaOut.innerText = roundHalfMm(fasciaData.flatLen) + " mm";
         ui.printFasciaCont.style.display = 'inline';
-        ui.printFascia.innerText = fasciaData.flatLen.toFixed(1) + " mm";
+        ui.printFascia.innerText = roundHalfMm(fasciaData.flatLen) + " mm";
 
         if (fasciaData.female) {
             ui.femaleFasciaRow.classList.remove('hidden');
-            ui.femaleFasciaOut.innerText = fasciaData.female.flatLen.toFixed(1) + " mm";
+            ui.femaleFasciaOut.innerText = roundHalfMm(fasciaData.female.flatLen) + " mm";
             ui.printFemaleFasciaCont.style.display = 'inline';
-            ui.printFemaleFascia.innerText = fasciaData.female.flatLen.toFixed(1) + " mm";
+            ui.printFemaleFascia.innerText = roundHalfMm(fasciaData.female.flatLen) + " mm";
         } else {
             ui.femaleFasciaRow.classList.add('hidden');
             ui.printFemaleFasciaCont.style.display = 'none';
@@ -1421,10 +1702,11 @@ function update() {
         const barW = 360;
         const fW = ctxF.canvas.width;
         const fH = ctxF.canvas.height;
-        const colPx = 22;
+        const colPx = 26;
+        const leftLabelPad = 88;
 
         let totalWorldH = 0;
-        let fixedPyH = 45 + 45;
+        let fixedPyH = 45 + 50;
         let maxRowFixedPxW = 0;
         let maxStripsInRow = hasFemale ? 2 : 1;
 
@@ -1433,26 +1715,26 @@ function update() {
             const r2H = Math.max(maleLowerFlat, hasFemale ? femLowerFlat : 0, 120);
             const r3H = fasciaData ? Math.max(fasciaData.flatLen, fasciaData.female ? fasciaData.female.flatLen : 0) : 0;
             totalWorldH = r1H + r2H + r3H;
-            fixedPyH = fasciaData ? (45 + 90 + 90 + 45) : (45 + 90 + 45);
+            fixedPyH = fasciaData ? (45 + 95 + 95 + 50) : (45 + 95 + 50);
 
             const uFolds = upperMaleAngles.length;
             const lFolds = lowerMaleAngles.length;
-            const r1W = 75 + ((uFolds + 2) * colPx) + (hasFemale ? (75 + ((uFolds + 2) * colPx)) : 0) + 25;
-            const r2W = 75 + ((lFolds + 2) * colPx) + (hasFemale ? (75 + ((lFolds + 2) * colPx)) : 0) + 25;
+            const r1W = leftLabelPad + ((uFolds + 2) * colPx) + (hasFemale ? (95 + ((uFolds + 2) * colPx)) : 0) + 25;
+            const r2W = leftLabelPad + ((lFolds + 2) * colPx) + (hasFemale ? (95 + ((lFolds + 2) * colPx)) : 0) + 25;
             maxRowFixedPxW = Math.max(r1W, r2W);
         } else {
             const row1MaxL = Math.max(maleFlat, hasFemale ? femaleFlat : 0, 150);
             const row2MaxL = fasciaData ? Math.max(fasciaData.flatLen, fasciaData.female ? fasciaData.female.flatLen : 0) : 0;
             totalWorldH = row1MaxL + row2MaxL;
-            fixedPyH = fasciaData ? (45 + 100 + 45) : (45 + 45);
+            fixedPyH = fasciaData ? (45 + 105 + 50) : (45 + 50);
 
             const mFolds = bendAngles.length;
-            maxRowFixedPxW = 75 + ((mFolds + 2) * colPx) + (hasFemale ? (75 + ((mFolds + 2) * colPx)) : 0) + 25;
+            maxRowFixedPxW = leftLabelPad + ((mFolds + 2) * colPx) + (hasFemale ? (95 + ((mFolds + 2) * colPx)) : 0) + 25;
         }
 
         if (fasciaData) {
             const fFolds = fasciaData.bendAngles.length;
-            const rFW = 75 + ((fFolds + 2) * colPx) + (fasciaData.female ? (75 + ((fFolds + 2) * colPx)) : 0) + 25;
+            const rFW = leftLabelPad + ((fFolds + 2) * colPx) + (fasciaData.female ? (95 + ((fFolds + 2) * colPx)) : 0) + 25;
             maxRowFixedPxW = Math.max(maxRowFixedPxW, rFW);
         }
 
@@ -1460,7 +1742,7 @@ function update() {
         const fSX = Math.max(120, fW - maxRowFixedPxW) / (maxStripsInRow * barW);
 
         flatState.scale = Math.max(0.12, Math.min(fSX, fSY));
-        flatState.panX = 75;
+        flatState.panX = leftLabelPad;
         flatState.panY = 45;
     }
 

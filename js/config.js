@@ -1,11 +1,12 @@
 // --- Global Constants & Catalog Configuration ---
 const CONFIG_STORAGE_KEY = 'sws_hood_generator_config_v1';
-const CONFIG_REVISION = 1;
+const CONFIG_REVISION = 2;
 
 const CONSTANTS = {
     standardSize: 300,
     standardSetback: 110,
     standardLip: 30,
+    minFoldLength: 15,
     feature: 50,
     evoFeature: 30,
     evoLip: 30,
@@ -45,7 +46,6 @@ let SHEET_STOCK = [
 ];
 // === SHEET_STOCK_END ===
 
-// Restore any unsaved browser edits newer than or matching this file's revision
 (function restoreLocalConfig() {
     try {
         const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
@@ -68,7 +68,7 @@ let SHEET_STOCK = [
             }
         }
     } catch (err) {
-        // Ignore storage errors (e.g. strict file:// privacy mode)
+        // Ignore storage errors
     }
 })();
 
@@ -115,6 +115,10 @@ function escapeHtml(str) {
         .replace(/'/g, '&#39;');
 }
 
+function roundHalfMm(val) {
+    return (Math.round(Number(val) * 2) / 2).toFixed(1);
+}
+
 function getEvoDefaultSetback(size) {
     if (EVO_SETBACKS[size] !== undefined) return EVO_SETBACKS[size];
     if (size <= 325) return 100;
@@ -139,7 +143,7 @@ function computeFlatLength(segments, bendAngles, t, r) {
 let currentUniqueRef = generateUniqueRef();
 
 let profileState = { scale: 1.0, panX: 50, panY: 50 };
-let flatState = { scale: 1.0, panX: 75, panY: 45 };
+let flatState = { scale: 1.0, panX: 88, panY: 45 };
 let autoScaleProfile = true;
 let autoScaleFlat = true;
 
