@@ -1,0 +1,172 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;600&family=Inter:wght@400;600;700&display=swap');
+
+body {
+    font-family: 'Inter', sans-serif;
+}
+
+.mono {
+    font-family: 'Roboto Mono', monospace;
+}
+
+canvas {
+    background-color: #ffffff;
+}
+
+.pattern-bg {
+    background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+/* PDF / Print Styling — Single A4 Landscape Page (plus optional Page 2 for Cutting Pattern) */
+@media print {
+    @page {
+        margin: 0;
+        size: A4 landscape;
+    }
+
+    html, body {
+        background: white !important;
+        padding: 7mm !important;
+        margin: 0 !important;
+        color: black !important;
+        height: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .print-only {
+        display: block !important;
+    }
+
+    .app-shell {
+        max-width: 100% !important;
+        margin: 0 !important;
+    }
+
+    .main-layout-grid,
+    .drawings-column {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    header {
+        border-bottom: 2px solid #000 !important;
+        margin-bottom: 4px !important;
+        padding-bottom: 3px !important;
+    }
+
+    header h1 {
+        font-size: 17px !important;
+        color: black !important;
+        line-height: 1.15 !important;
+    }
+
+    header p {
+        font-size: 9px !important;
+        color: #334155 !important;
+    }
+
+    .print-summary-bar {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 2px !important;
+        border: 1px solid #000 !important;
+        padding: 4px 8px !important;
+        margin-bottom: 5px !important;
+        font-size: 9.5px !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .print-drawings-row {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 6px !important;
+        align-items: stretch !important;
+        height: 162mm !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .left-drawings-col {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 5px !important;
+        height: 100% !important;
+    }
+
+    .canvas-container {
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 3px !important;
+        border-radius: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .profile-card-print {
+        height: 112mm !important;
+    }
+
+    .plan-card-print {
+        height: 48mm !important;
+    }
+
+    .flat-card-print {
+        height: 162mm !important;
+    }
+
+    .profile-card-print canvas {
+        width: 100% !important;
+        height: auto !important;
+        max-height: 103mm !important;
+        object-fit: contain !important;
+        margin: auto 0 !important;
+    }
+
+    .plan-card-print canvas {
+        width: 100% !important;
+        height: auto !important;
+        max-height: 39mm !important;
+        object-fit: contain !important;
+        margin: auto 0 !important;
+    }
+
+    .flat-card-print canvas {
+        width: 100% !important;
+        height: auto !important;
+        max-height: 153mm !important;
+        object-fit: contain !important;
+        margin: auto 0 !important;
+    }
+
+    /* Optional Page 2: Sheet Cutting Pattern when "Include in PDF (Page 2)" is ticked */
+    .print-cutting-page {
+        page-break-before: always !important;
+        break-before: page !important;
+        border: 1px solid #000 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        margin-top: 0 !important;
+        padding: 3px !important;
+    }
+
+    .print-cutting-page #cuttingPatternContainer {
+        padding: 4px !important;
+    }
+
+    .print-cutting-page svg {
+        border: none !important;
+        max-height: 175mm !important;
+        width: 100% !important;
+    }
+}
