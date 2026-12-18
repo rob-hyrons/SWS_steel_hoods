@@ -23,7 +23,10 @@ const ui = {
 
     drawingRef: document.getElementById('drawingRefInput'),
     uniqueRefDisplay: document.getElementById('uniqueRefDisplay'),
-    printHeaderRef: document.getElementById('printHeaderRef'),
+    printHeaderUserRef: document.getElementById('printHeaderUserRef'),
+    printHeaderUniqueId: document.getElementById('printHeaderUniqueId'),
+    printCuttingUserRef: document.getElementById('printCuttingUserRef'),
+    printCuttingUniqueId: document.getElementById('printCuttingUniqueId'),
     screenRefRow: document.getElementById('screenRefRow'),
     screenRefOut: document.getElementById('screenRefOut'),
 
@@ -135,8 +138,11 @@ function updateDrawingRef() {
     const userRef = ui.drawingRef.value.trim();
     const combinedRef = userRef ? `${userRef} | ${currentUniqueRef}` : currentUniqueRef;
     ui.uniqueRefDisplay.textContent = currentUniqueRef;
-    ui.printHeaderRef.textContent = combinedRef;
     ui.screenRefOut.textContent = combinedRef;
+    if (ui.printHeaderUserRef) ui.printHeaderUserRef.textContent = userRef || '—';
+    if (ui.printHeaderUniqueId) ui.printHeaderUniqueId.textContent = currentUniqueRef;
+    if (ui.printCuttingUserRef) ui.printCuttingUserRef.textContent = userRef || '—';
+    if (ui.printCuttingUniqueId) ui.printCuttingUniqueId.textContent = currentUniqueRef;
 }
 
 // --- Cutting Pattern Print Toggle & SVG Export ---
