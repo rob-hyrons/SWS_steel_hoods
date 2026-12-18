@@ -17,7 +17,7 @@ canvas {
     background-size: 20px 20px;
 }
 
-/* PDF / Print Styling — Single A4 Landscape Page (plus optional Page 2 for Cutting Pattern) */
+/* PDF / Print Styling — Page 1: Profile, Plan & Flat Pattern | Page 2: Cutting Pattern */
 @media print {
     @page {
         margin: 0;
@@ -41,6 +41,10 @@ canvas {
         display: block !important;
     }
 
+    .print-only-flex {
+        display: flex !important;
+    }
+
     .app-shell {
         max-width: 100% !important;
         margin: 0 !important;
@@ -55,32 +59,13 @@ canvas {
     }
 
     header {
-        border-bottom: 2px solid #000 !important;
-        margin-bottom: 4px !important;
-        padding-bottom: 3px !important;
-    }
-
-    header h1 {
-        font-size: 17px !important;
-        color: black !important;
-        line-height: 1.15 !important;
-    }
-
-    header p {
-        font-size: 9px !important;
-        color: #334155 !important;
+        border-bottom: 1.5px solid #000 !important;
+        margin-bottom: 5px !important;
+        padding-bottom: 4px !important;
     }
 
     .print-summary-bar {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 2px !important;
-        border: 1px solid #000 !important;
-        padding: 4px 8px !important;
-        margin-bottom: 5px !important;
-        font-size: 9.5px !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
+        display: none !important;
     }
 
     .print-drawings-row {
@@ -88,7 +73,7 @@ canvas {
         grid-template-columns: 1fr 1fr !important;
         gap: 6px !important;
         align-items: stretch !important;
-        height: 162mm !important;
+        height: 178mm !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
     }
@@ -114,21 +99,21 @@ canvas {
     }
 
     .profile-card-print {
-        height: 112mm !important;
+        height: 122mm !important;
     }
 
     .plan-card-print {
-        height: 48mm !important;
+        height: 54mm !important;
     }
 
     .flat-card-print {
-        height: 162mm !important;
+        height: 178mm !important;
     }
 
     .profile-card-print canvas {
         width: 100% !important;
         height: auto !important;
-        max-height: 103mm !important;
+        max-height: 113mm !important;
         object-fit: contain !important;
         margin: auto 0 !important;
     }
@@ -136,7 +121,7 @@ canvas {
     .plan-card-print canvas {
         width: 100% !important;
         height: auto !important;
-        max-height: 39mm !important;
+        max-height: 45mm !important;
         object-fit: contain !important;
         margin: auto 0 !important;
     }
@@ -144,20 +129,22 @@ canvas {
     .flat-card-print canvas {
         width: 100% !important;
         height: auto !important;
-        max-height: 153mm !important;
+        max-height: 169mm !important;
         object-fit: contain !important;
         margin: auto 0 !important;
     }
 
-    /* Optional Page 2: Sheet Cutting Pattern when "Include in PDF (Page 2)" is ticked */
+    /* Page 2: Sheet Cutting Pattern */
     .print-cutting-page {
         page-break-before: always !important;
         break-before: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
         border: 1px solid #000 !important;
         border-radius: 0 !important;
         box-shadow: none !important;
         margin-top: 0 !important;
-        padding: 3px !important;
+        padding: 4px !important;
     }
 
     .print-cutting-page #cuttingPatternContainer {
@@ -165,8 +152,10 @@ canvas {
     }
 
     .print-cutting-page svg {
-        border: none !important;
-        max-height: 175mm !important;
+        display: block !important;
         width: 100% !important;
+        height: auto !important;
+        max-height: 174mm !important;
+        border: none !important;
     }
 }

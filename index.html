@@ -11,16 +11,22 @@
 
     <div class="w-full mx-auto app-shell">
         <header class="mb-5 border-b border-slate-300 pb-3 flex justify-between items-center">
-            <div>
+            <div class="no-print">
                 <h1 class="text-3xl font-bold text-slate-900">SWS Custom Hood Generator</h1>
                 <p class="text-slate-500">Square Profile, 2-Sided &amp; 3-Sided Evo, 2-Piece Split, Fascia, Sheet Nesting &amp; Cutting Pattern</p>
             </div>
             <div class="text-right text-xs text-slate-400 no-print">
                 <p>v10.0 | Modular + Cutting Pattern</p>
             </div>
-            <div class="hidden print-only text-right text-xs">
-                <span class="uppercase font-bold text-slate-500 block text-[9px]">Drawing Reference</span>
-                <span id="printHeaderRef" class="font-mono font-bold text-sm">--</span>
+            <div class="hidden print-only-flex w-full justify-between items-center text-xs">
+                <div>
+                    <span class="uppercase font-bold text-slate-500 text-[9px] mr-1.5">Drawing Reference:</span>
+                    <span id="printHeaderUserRef" class="font-mono font-bold text-sm text-black">—</span>
+                </div>
+                <div class="text-right">
+                    <span class="uppercase font-bold text-slate-500 text-[9px] mr-1.5">Unique ID:</span>
+                    <span id="printHeaderUniqueId" class="font-mono font-bold text-sm text-black">--</span>
+                </div>
             </div>
         </header>
 
@@ -192,8 +198,8 @@
             <!-- Drawings (Right Side) -->
             <div class="xl:col-span-9 space-y-5 drawings-column">
 
-                <!-- Print Only Compact Cut List, Specs & Sheet Nesting -->
-                <div class="hidden print-summary-bar">
+                <!-- Hidden Summary Elements (Kept for screen/JS compatibility, excluded from PDF) -->
+                <div class="hidden print-summary-bar no-print">
                     <div class="flex justify-between items-center w-full flex-wrap gap-2">
                         <div class="flex gap-3">
                             <span><strong>Style:</strong> <span id="printSpecStyle">--</span></span>
@@ -216,7 +222,7 @@
                     </div>
                 </div>
 
-                <!-- Left: Section Profile + Plan View | Right: Flat Pattern -->
+                <!-- Page 1 Drawings: Section Profile + Plan View | Flat Pattern -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 print-drawings-row">
 
                     <!-- Left Column: Section Profile + Plan View underneath -->
@@ -247,7 +253,7 @@
                                 </div>
                                 <span id="planPieceBadge" class="text-[11px] font-mono font-semibold text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200">1 Piece</span>
                             </div>
-                            <div class="hidden print-only text-[10px] font-bold uppercase border-b border-slate-300 px-2 py-0.5">Plan View (Top-Down Width &amp; 250mm Overlap)</div>
+                            <div class="hidden print-only text-[10px] font-bold uppercase border-b border-slate-300 px-2 py-0.5">Plan View (Top-Down Width &amp; Overlaps)</div>
                             <canvas id="planCanvas" width="800" height="230" class="w-full select-none"></canvas>
                         </div>
                     </div>
@@ -304,8 +310,8 @@
                     </div>
                 </div>
 
-                <!-- Sheet Cutting Pattern Drawing -->
-                <div id="cuttingPatternCard" class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden no-print">
+                <!-- Sheet Cutting Pattern Drawing (Page 2 in PDF) -->
+                <div id="cuttingPatternCard" class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden print-cutting-page">
                     <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2 no-print">
                         <div>
                             <h3 class="font-bold text-sm text-slate-700">Sheet Cutting Pattern</h3>
@@ -313,7 +319,7 @@
                         </div>
                         <div class="flex items-center gap-3">
                             <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none">
-                                <input type="checkbox" id="printCuttingCheck" class="w-3.5 h-3.5 text-blue-600 rounded focus:ring-blue-500">
+                                <input type="checkbox" id="printCuttingCheck" checked class="w-3.5 h-3.5 text-blue-600 rounded focus:ring-blue-500">
                                 <span>Include in PDF (Page 2)</span>
                             </label>
                             <button id="downloadCuttingSvgBtn" type="button" class="px-2.5 py-1 bg-white border border-slate-300 rounded hover:bg-slate-100 font-semibold text-slate-700 text-xs shadow-sm transition">
@@ -322,11 +328,17 @@
                             <span id="cuttingPatternBadge" class="text-[11px] font-mono font-semibold text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200">0 Sheets</span>
                         </div>
                     </div>
-                    <div class="hidden print-only text-[10px] font-bold uppercase border-b border-slate-300 px-2 py-0.5">Sheet Cutting Pattern</div>
+                    <div class="hidden print-only-flex justify-between items-center border-b-2 border-black px-2 py-1 mb-1 text-xs">
+                        <span class="font-bold uppercase text-[10px]">Sheet Cutting Pattern</span>
+                        <div class="flex gap-4">
+                            <span><strong class="text-[9px] uppercase text-slate-500">Drawing Ref:</strong> <span id="printCuttingUserRef" class="font-mono font-bold">—</span></span>
+                            <span><strong class="text-[9px] uppercase text-slate-500">Unique ID:</strong> <span id="printCuttingUniqueId" class="font-mono font-bold">--</span></span>
+                        </div>
+                    </div>
                     <div id="cuttingPatternContainer" class="p-4"></div>
                 </div>
 
-                <!-- Screen Only Sheet Nesting & Costing Table -->
+                <!-- Screen Only Sheet Nesting & Costing Table (Excluded from PDF) -->
                 <div class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden no-print">
                     <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex justify-between items-center">
                         <div>
